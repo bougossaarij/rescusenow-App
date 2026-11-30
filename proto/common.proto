@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package rescuenow.common;
+
+// Fichier partagé entre les deux développeurs.
+// Ne jamais renuméroter ni réutiliser un numéro de champ ou de valeur.
+
+// Type d'urgence signalée par le citoyen.
+enum EmergencyType {
+  EMERGENCY_TYPE_UNSPECIFIED = 0;
+  EMERGENCY_TYPE_ACCIDENT = 1;
+  EMERGENCY_TYPE_MEDICAL_EMERGENCY = 2;
+  EMERGENCY_TYPE_FIRE = 3;
+  EMERGENCY_TYPE_OTHER = 4;
+}
+
+// Cycle de vie d'une intervention.
+enum EmergencyStatus {
+  EMERGENCY_STATUS_UNSPECIFIED = 0;
+  EMERGENCY_STATUS_REPORTED = 1;   // urgence signalée
+  EMERGENCY_STATUS_ASSIGNED = 2;   // ambulance affectée
+  EMERGENCY_STATUS_ON_THE_WAY = 3; // ambulance en route
+  EMERGENCY_STATUS_RESOLVED = 4;   // intervention terminée
+}
+
+// Disponibilité d'une ambulance.
+enum AmbulanceStatus {
+  AMBULANCE_STATUS_UNSPECIFIED = 0;
+  AMBULANCE_STATUS_AVAILABLE = 1;
+  AMBULANCE_STATUS_BUSY = 2;
+  AMBULANCE_STATUS_OFFLINE = 3;
+}
+
+// Rôle d'un utilisateur du système.
+enum UserRole {
+  USER_ROLE_UNSPECIFIED = 0;
+  USER_ROLE_CITIZEN = 1;
+  USER_ROLE_AMBULANCE = 2;
+  USER_ROLE_ADMIN = 3;
+}
+
+// Position géographique (degrés décimaux, WGS84).
+message Location {
+  double latitude = 1;
+  double longitude = 2;
+}
