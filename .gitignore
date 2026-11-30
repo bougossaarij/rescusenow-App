@@ -1,0 +1,23 @@
+# Dépendances
+node_modules/
+
+# Résultats de compilation
+dist/
+build/
+coverage/
+
+# Secrets et configuration locale (ne jamais commiter)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Systèmes et éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
