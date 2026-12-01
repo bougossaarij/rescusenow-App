@@ -1,0 +1,10 @@
+{
+  "name": "rescusenow-proto",
+  "private": true,
+  "scripts": {
+    "build": "buf build"
+  },
+  "devDependencies": {
+    "@bufbuild/buf": "1.75.0"
+  }
+}

@@ -30,3 +30,9 @@ export function toProtoEmergency(e: Emergency) {
       : undefined,
   };
 }
+export function statusFromProto(value: string): string {
+  const status = value.startsWith(STATUS_PREFIX)
+    ? value.slice(STATUS_PREFIX.length)
+    : value;
+  return status === "UNSPECIFIED" ? "" : status;
+}

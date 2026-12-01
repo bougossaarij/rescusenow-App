@@ -35,3 +35,20 @@ export async function insertEmergency(data: NewEmergency): Promise<Emergency> {
   );
   return toEmergency(result.rows[0]);
 }
+export async function findEmergencyById(id: string): Promise<Emergency | null> {
+  const result = await pool.query("SELECT * FROM emergencies WHERE id = $1", [id]);
+  return result.rows.length === 0 ? null : toEmergency(result.rows[0]);
+}
+
+export async function findEmergencies(
+  status: EmergencyStatus | null
+): Promise<Emergency[]> {
+  const result =
+    status === null
+      ? await pool.query("SELECT * FROM emergencies ORDER BY reported_at DESC")
+      : await pool.query(
+          "SELECT * FROM emergencies WHERE status = $1 ORDER BY reported_at DESC",
+          [status]
+        );
+  return result.rows.map(toEmergency);
+}

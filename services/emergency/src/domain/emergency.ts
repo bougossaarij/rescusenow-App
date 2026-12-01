@@ -81,4 +81,27 @@ export function validateNewEmergency(input: {
     latitude: input.latitude,
     longitude: input.longitude,
   };
+
+}
+export class NotFoundError extends Error {}
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function validateEmergencyId(id: string): string {
+  const trimmed = id.trim();
+  if (!UUID_REGEX.test(trimmed)) {
+    throw new ValidationError("identifiant invalide");
+  }
+  return trimmed;
+}
+
+export function parseStatusFilter(status: string): EmergencyStatus | null {
+  if (status === "") {
+    return null;
+  }
+  if (!(EMERGENCY_STATUSES as readonly string[]).includes(status)) {
+    throw new ValidationError("statut invalide");
+  }
+  return status as EmergencyStatus;
 }
