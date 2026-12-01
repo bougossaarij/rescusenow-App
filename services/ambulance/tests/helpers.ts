@@ -15,6 +15,7 @@ export type Ambulance = {
   status: string;
   location: { latitude: number; longitude: number } | null;
   locationUpdatedAt: { seconds: string; nanos: number } | null;
+  createdAt: { seconds: string; nanos: number } | null;
 };
 export type AmbulanceList = { ambulances: Ambulance[] };
 
