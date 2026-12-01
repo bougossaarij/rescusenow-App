@@ -20,5 +20,6 @@ export const config = {
     database: required("DB_NAME"),
     user: required("DB_USER"),
     password: required("DB_PASSWORD"),
+    schema: process.env.DB_SCHEMA ?? "emergency",
   },
 };

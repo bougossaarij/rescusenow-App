@@ -1,4 +1,6 @@
-CREATE TABLE IF NOT EXISTS emergencies (
+CREATE SCHEMA IF NOT EXISTS emergency;
+
+CREATE TABLE IF NOT EXISTS emergency.emergencies (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   citizen_id TEXT NOT NULL,
   type TEXT NOT NULL
@@ -16,4 +18,5 @@ CREATE TABLE IF NOT EXISTS emergencies (
   ambulance_crew TEXT
 );
 
-CREATE INDEX IF NOT EXISTS idx_emergencies_status ON emergencies (status);
+CREATE INDEX IF NOT EXISTS idx_emergencies_status
+  ON emergency.emergencies (status);

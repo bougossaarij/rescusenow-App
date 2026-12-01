@@ -1,4 +1,13 @@
-import { Pool } from "pg";
+import { Pool, PoolConfig } from "pg";
 import { config } from "../config";
 
-export const pool = new Pool(config.db);
+const poolConfig: PoolConfig = {
+  host: config.db.host,
+  port: config.db.port,
+  database: config.db.database,
+  user: config.db.user,
+  password: config.db.password,
+  options: `-c search_path=${config.db.schema}`,
+};
+
+export const pool = new Pool(poolConfig);
