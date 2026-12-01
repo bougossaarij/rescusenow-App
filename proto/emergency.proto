@@ -1,22 +1,12 @@
 syntax = "proto3";
 
 package rescuenow.emergency.v1;
-import "google/protobuf/timestamp.proto";
-enum EmergencyType {
-  EMERGENCY_TYPE_UNSPECIFIED = 0;
-  EMERGENCY_TYPE_ACCIDENT = 1;
-  EMERGENCY_TYPE_MEDICAL_EMERGENCY = 2;
-  EMERGENCY_TYPE_FIRE = 3;
-  EMERGENCY_TYPE_OTHER = 4;
-}
 
-enum EmergencyStatus {
-  EMERGENCY_STATUS_UNSPECIFIED = 0;
-  EMERGENCY_STATUS_REPORTED = 1;
-  EMERGENCY_STATUS_ASSIGNED = 2;
-  EMERGENCY_STATUS_ON_THE_WAY = 3;
-  EMERGENCY_STATUS_RESOLVED = 4;
-}
+import "common.proto";
+import "google/protobuf/timestamp.proto";
+
+// ---------- Entités ----------
+
 message AmbulanceSummary {
   string ambulance_id = 1;
   string plate_number = 2;
@@ -26,17 +16,20 @@ message AmbulanceSummary {
 message Emergency {
   string id = 1;
   string citizen_id = 2;
-  EmergencyType type = 3;
+  rescuenow.common.EmergencyType type = 3;
   string description = 4;
   double latitude = 5;
   double longitude = 6;
-  EmergencyStatus status = 7;
+  rescuenow.common.EmergencyStatus status = 7;
   google.protobuf.Timestamp reported_at = 8;
   AmbulanceSummary assigned_ambulance = 9;
 }
+
+// ---------- Création d'une urgence ----------
+
 message CreateEmergencyRequest {
   string citizen_id = 1;
-  EmergencyType type = 2;
+  rescuenow.common.EmergencyType type = 2;
   string description = 3;
   double latitude = 4;
   double longitude = 5;
@@ -45,6 +38,8 @@ message CreateEmergencyRequest {
 message CreateEmergencyResponse {
   Emergency emergency = 1;
 }
+
+// ---------- Consultation ----------
 
 message GetEmergencyRequest {
   string id = 1;
@@ -55,22 +50,26 @@ message GetEmergencyResponse {
 }
 
 message ListEmergenciesRequest {
-  EmergencyStatus status_filter = 1;
+  rescuenow.common.EmergencyStatus status_filter = 1;
 }
 
 message ListEmergenciesResponse {
   repeated Emergency emergencies = 1;
 }
 
+// ---------- Mise à jour du statut ----------
+
 message UpdateEmergencyStatusRequest {
   string id = 1;
-  EmergencyStatus new_status = 2;
+  rescuenow.common.EmergencyStatus new_status = 2;
   AmbulanceSummary ambulance = 3;
 }
 
 message UpdateEmergencyStatusResponse {
   Emergency emergency = 1;
 }
+
+// ---------- Suivi en temps réel ----------
 
 message WatchEmergenciesRequest {
   string emergency_id = 1;
@@ -80,10 +79,21 @@ message WatchEmergenciesResponse {
   Emergency emergency = 1;
 }
 
+// ---------- Service ----------
+
 service EmergencyService {
-  rpc CreateEmergency(CreateEmergencyRequest) returns (CreateEmergencyResponse);
-  rpc GetEmergency(GetEmergencyRequest) returns (GetEmergencyResponse);
-  rpc ListEmergencies(ListEmergenciesRequest) returns (ListEmergenciesResponse);
-  rpc UpdateEmergencyStatus(UpdateEmergencyStatusRequest) returns (UpdateEmergencyStatusResponse);
-  rpc WatchEmergencies(WatchEmergenciesRequest) returns (stream WatchEmergenciesResponse);
+  rpc CreateEmergency(CreateEmergencyRequest)
+      returns (CreateEmergencyResponse);
+
+  rpc GetEmergency(GetEmergencyRequest)
+      returns (GetEmergencyResponse);
+
+  rpc ListEmergencies(ListEmergenciesRequest)
+      returns (ListEmergenciesResponse);
+
+  rpc UpdateEmergencyStatus(UpdateEmergencyStatusRequest)
+      returns (UpdateEmergencyStatusResponse);
+
+  rpc WatchEmergencies(WatchEmergenciesRequest)
+      returns (stream WatchEmergenciesResponse);
 }
