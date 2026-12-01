@@ -104,4 +104,54 @@ export function parseStatusFilter(status: string): EmergencyStatus | null {
     throw new ValidationError("statut invalide");
   }
   return status as EmergencyStatus;
+
+}
+export class InvalidTransitionError extends Error {}
+
+const NEXT_STATUS: Record<EmergencyStatus, EmergencyStatus | null> = {
+  REPORTED: "ASSIGNED",
+  ASSIGNED: "ON_THE_WAY",
+  ON_THE_WAY: "RESOLVED",
+  RESOLVED: null,
+};
+
+export function assertTransition(
+  current: EmergencyStatus,
+  next: EmergencyStatus
+): void {
+  if (NEXT_STATUS[current] !== next) {
+    throw new InvalidTransitionError(
+      `transition interdite : ${current} -> ${next}`
+    );
+  }
+}
+
+export interface StatusUpdate {
+  newStatus: EmergencyStatus;
+  ambulance: AmbulanceSummary | null;
+}
+
+export function validateStatusUpdate(input: {
+  newStatus: string;
+  ambulance: AmbulanceSummary | null;
+}): StatusUpdate {
+  if (!(EMERGENCY_STATUSES as readonly string[]).includes(input.newStatus)) {
+    throw new ValidationError("nouveau statut invalide");
+  }
+  const newStatus = input.newStatus as EmergencyStatus;
+  if (newStatus !== "ASSIGNED") {
+    return { newStatus, ambulance: null };
+  }
+  const ambulanceId = input.ambulance?.id.trim() ?? "";
+  if (input.ambulance === null || ambulanceId === "") {
+    throw new ValidationError("ambulance obligatoire pour le statut ASSIGNED");
+  }
+  return {
+    newStatus,
+    ambulance: {
+      id: ambulanceId,
+      plate: input.ambulance.plate.trim(),
+      crew: input.ambulance.crew.trim(),
+    },
+  };
 }

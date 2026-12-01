@@ -1,5 +1,4 @@
-import { Emergency } from "../domain/emergency";
-
+import { AmbulanceSummary, Emergency } from "../domain/emergency";
 const TYPE_PREFIX = "EMERGENCY_TYPE_";
 const STATUS_PREFIX = "EMERGENCY_STATUS_";
 
@@ -35,4 +34,14 @@ export function statusFromProto(value: string): string {
     ? value.slice(STATUS_PREFIX.length)
     : value;
   return status === "UNSPECIFIED" ? "" : status;
+}
+export function ambulanceFromProto(a: any): AmbulanceSummary | null {
+  if (!a) {
+    return null;
+  }
+  return {
+    id: a.ambulanceId ?? "",
+    plate: a.plateNumber ?? "",
+    crew: a.crewName ?? "",
+  };
 }

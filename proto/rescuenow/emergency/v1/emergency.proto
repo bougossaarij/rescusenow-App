@@ -1,11 +1,22 @@
-
 syntax = "proto3";
 
 package rescuenow.emergency.v1;
-
 import "google/protobuf/timestamp.proto";
-import "rescuenow/common/v1/common.proto";
+enum EmergencyType {
+  EMERGENCY_TYPE_UNSPECIFIED = 0;
+  EMERGENCY_TYPE_ACCIDENT = 1;
+  EMERGENCY_TYPE_MEDICAL_EMERGENCY = 2;
+  EMERGENCY_TYPE_FIRE = 3;
+  EMERGENCY_TYPE_OTHER = 4;
+}
 
+enum EmergencyStatus {
+  EMERGENCY_STATUS_UNSPECIFIED = 0;
+  EMERGENCY_STATUS_REPORTED = 1;
+  EMERGENCY_STATUS_ASSIGNED = 2;
+  EMERGENCY_STATUS_ON_THE_WAY = 3;
+  EMERGENCY_STATUS_RESOLVED = 4;
+}
 message AmbulanceSummary {
   string ambulance_id = 1;
   string plate_number = 2;
@@ -15,18 +26,18 @@ message AmbulanceSummary {
 message Emergency {
   string id = 1;
   string citizen_id = 2;
-  rescuenow.common.v1.EmergencyType type = 3;
+  EmergencyType type = 3;
   string description = 4;
   double latitude = 5;
   double longitude = 6;
-  rescuenow.common.v1.EmergencyStatus status = 7;
+  EmergencyStatus status = 7;
   google.protobuf.Timestamp reported_at = 8;
   AmbulanceSummary assigned_ambulance = 9;
 }
 
 message CreateEmergencyRequest {
   string citizen_id = 1;
-  rescuenow.common.v1.EmergencyType type = 2;
+  EmergencyType type = 2;
   string description = 3;
   double latitude = 4;
   double longitude = 5;
@@ -45,7 +56,7 @@ message GetEmergencyResponse {
 }
 
 message ListEmergenciesRequest {
-  rescuenow.common.v1.EmergencyStatus status_filter = 1;
+  EmergencyStatus status_filter = 1;
 }
 
 message ListEmergenciesResponse {
@@ -54,7 +65,7 @@ message ListEmergenciesResponse {
 
 message UpdateEmergencyStatusRequest {
   string id = 1;
-  rescuenow.common.v1.EmergencyStatus new_status = 2;
+  EmergencyStatus new_status = 2;
   AmbulanceSummary ambulance = 3;
 }
 
