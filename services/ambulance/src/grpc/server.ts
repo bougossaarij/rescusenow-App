@@ -1,48 +1,43 @@
-import * as path from "node:path";
 import * as grpc from "@grpc/grpc-js";
-import * as protoLoader from "@grpc/proto-loader";
+import { config } from "../config/env";
+import { pool } from "../db/pool";
+import { ambulanceRepository } from "../repositories/ambulanceRepository";
+import { AmbulanceService } from "../services/ambulanceService";
+import { createAmbulanceHandlers } from "./ambulanceHandlers";
+import { ambulanceProto } from "./loadProto";
 
-const PROTO_ROOT = path.resolve(__dirname, "../../../../proto");
-const PROTO_PATH = path.join(
-  PROTO_ROOT,
-  "rescuenow",
-  "ambulance",
-  "v1",
-  "ambulance.proto"
-);
+async function main(): Promise<void> {
+  // Échoue tout de suite, avec un message clair, si la base est injoignable.
+  await pool.query("SELECT 1");
 
-function isGrpcObject(value: unknown): value is grpc.GrpcObject {
-  return typeof value === "object" && value !== null && !("format" in value);
-}
-
-export function startServer(port: number): Promise<grpc.Server> {
-  const definition = protoLoader.loadSync(PROTO_PATH, {
-    includeDirs: [PROTO_ROOT],
-    longs: String,
-    enums: String,
-    defaults: true,
-    oneofs: true,
-  });
-  const loaded = grpc.loadPackageDefinition(definition);
-  const rescuenow = loaded["rescuenow"];
-  const ambulance = isGrpcObject(rescuenow) ? rescuenow["ambulance"] : undefined;
-  const v1 = isGrpcObject(ambulance) ? ambulance["v1"] : undefined;
-  const serviceConstructor = isGrpcObject(v1)
-    ? v1["AmbulanceService"]
-    : undefined;
-  if (typeof serviceConstructor !== "function") {
-    throw new Error("AmbulanceService introuvable dans ambulance.proto");
-  }
-  const service = (serviceConstructor as grpc.ServiceClientConstructor).service;
-
+  const service = new AmbulanceService(ambulanceRepository);
   const server = new grpc.Server();
-  server.addService(service, {});
+  server.addService(
+    ambulanceProto.AmbulanceService.service,
+    createAmbulanceHandlers(service),
+  );
 
-  return new Promise((resolve, reject) => {
-    server.bindAsync(
-      `0.0.0.0:${port}`,
-      grpc.ServerCredentials.createInsecure(),
-      (err) => (err ? reject(err) : resolve(server))
-    );
+  const address = `${config.grpcHost}:${config.grpcPort}`;
+  await new Promise<void>((resolve, reject) => {
+    server.bindAsync(address, grpc.ServerCredentials.createInsecure(), (error, port) => {
+      if (error) {
+        reject(error);
+        return;
+      }
+      console.log(`Ambulance Service à l'écoute sur ${config.grpcHost}:${port}`);
+      resolve();
+    });
+  });
+
+  process.on("SIGINT", () => {
+    console.log("Arrêt du service...");
+    server.tryShutdown(() => {
+      void pool.end().then(() => process.exit(0));
+    });
   });
 }
+
+main().catch((error) => {
+  console.error("Démarrage impossible :", error);
+  process.exit(1);
+});
