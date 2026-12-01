@@ -1,0 +1,116 @@
+
+syntax = "proto3";
+
+package rescuenow.dispatch.v1;
+
+import "google/protobuf/timestamp.proto";
+import "rescuenow/common/v1/common.proto";
+
+enum AssignmentStatus {
+  ASSIGNMENT_STATUS_UNSPECIFIED = 0;
+  ASSIGNMENT_STATUS_PENDING = 1;
+  ASSIGNMENT_STATUS_ACCEPTED = 2;
+  ASSIGNMENT_STATUS_REJECTED = 3;
+  ASSIGNMENT_STATUS_CANCELLED = 4;
+  ASSIGNMENT_STATUS_COMPLETED = 5;
+}
+
+enum AssignmentEventType {
+  ASSIGNMENT_EVENT_TYPE_UNSPECIFIED = 0;
+  ASSIGNMENT_EVENT_TYPE_CREATED = 1;
+  ASSIGNMENT_EVENT_TYPE_UPDATED = 2;
+  ASSIGNMENT_EVENT_TYPE_CANCELLED = 3;
+}
+
+message Assignment {
+  string id = 1;
+  string emergency_id = 2;
+  string ambulance_id = 3;
+  AssignmentStatus status = 4;
+  google.protobuf.Timestamp assigned_at = 5;
+  google.protobuf.Timestamp responded_at = 6;
+}
+
+message AssignAmbulanceRequest {
+  string emergency_id = 1;
+  string ambulance_id = 2;
+}
+
+message AssignAmbulanceResponse {
+  Assignment assignment = 1;
+}
+
+message ChangeAssignmentAmbulanceRequest {
+  string assignment_id = 1;
+  string new_ambulance_id = 2;
+}
+
+message ChangeAssignmentAmbulanceResponse {
+  Assignment assignment = 1;
+}
+
+message CancelAssignmentRequest {
+  string assignment_id = 1;
+  string reason = 2;
+}
+
+message CancelAssignmentResponse {
+  Assignment assignment = 1;
+}
+
+message RespondToAssignmentRequest {
+  string assignment_id = 1;
+  bool accepted = 2;
+  string rejection_reason = 3;
+}
+
+message RespondToAssignmentResponse {
+  Assignment assignment = 1;
+}
+
+message UpdateInterventionStatusRequest {
+  string assignment_id = 1;
+  rescuenow.common.v1.EmergencyStatus new_status = 2;
+}
+
+message UpdateInterventionStatusResponse {
+  Assignment assignment = 1;
+}
+
+message GetAssignmentByIdRequest {
+  string assignment_id = 1;
+}
+
+message GetAssignmentByIdResponse {
+  Assignment assignment = 1;
+}
+
+message ListAssignmentsRequest {
+  string ambulance_id = 1;
+  string emergency_id = 2;
+  AssignmentStatus status_filter = 3;
+}
+
+message ListAssignmentsResponse {
+  repeated Assignment assignments = 1;
+}
+
+message SubscribeToAssignmentsRequest {
+  string ambulance_id = 1;
+}
+
+message SubscribeToAssignmentsResponse {
+  AssignmentEventType event_type = 1;
+  Assignment assignment = 2;
+}
+
+service DispatchService {
+  rpc AssignAmbulance(AssignAmbulanceRequest) returns (AssignAmbulanceResponse);
+  rpc ChangeAssignmentAmbulance(ChangeAssignmentAmbulanceRequest) returns (ChangeAssignmentAmbulanceResponse);
+  rpc CancelAssignment(CancelAssignmentRequest) returns (CancelAssignmentResponse);
+  rpc RespondToAssignment(RespondToAssignmentRequest) returns (RespondToAssignmentResponse);
+  rpc UpdateInterventionStatus(UpdateInterventionStatusRequest) returns (UpdateInterventionStatusResponse);
+  rpc GetAssignmentById(GetAssignmentByIdRequest) returns (GetAssignmentByIdResponse);
+  rpc ListAssignments(ListAssignmentsRequest) returns (ListAssignmentsResponse);
+  rpc SubscribeToAssignments(SubscribeToAssignmentsRequest) returns (stream SubscribeToAssignmentsResponse);
+}
