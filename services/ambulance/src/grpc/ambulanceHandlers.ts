@@ -1,8 +1,9 @@
 import * as grpc from "@grpc/grpc-js";
 import type { Location } from "../domain/ambulance";
+import { InvalidArgumentError } from "../domain/error";
 import type { AmbulanceService } from "../services/ambulanceService";
 import { toGrpcError } from "./errors";
-import { parseStatusFilter, toProtoAmbulance } from "./mappers";
+import { parseStatus, parseStatusFilter, toProtoAmbulance } from "./mappers";
 
 // Enveloppe commune : appelle le service, répond, ou traduit l'erreur.
 function unary<Req, Res>(
@@ -24,6 +25,15 @@ type CreateAmbulanceRequest = {
 };
 type GetAmbulanceByIdRequest = { id: string };
 type ListAmbulancesRequest = { statusFilter: string };
+type UpdateAmbulanceRequest = {
+  id: string;
+  name: string;
+  plateNumber: string;
+  crewName: string;
+};
+type DeleteAmbulanceRequest = { id: string };
+type UpdateAmbulanceStatusRequest = { id: string; newStatus: string };
+type UpdateAmbulanceLocationRequest = { id: string; location: Location | null };
 
 export function createAmbulanceHandlers(
   service: AmbulanceService,
@@ -56,7 +66,40 @@ export function createAmbulanceHandlers(
       return { ambulances: ambulances.map(toProtoAmbulance) };
     }),
 
-    // UpdateAmbulance, DeleteAmbulance, UpdateAmbulanceStatus et
-    // UpdateAmbulanceLocation seront ajoutées dans la suite de l'étape 7.6.
+    UpdateAmbulance: unary(async (request: UpdateAmbulanceRequest) => ({
+      ambulance: toProtoAmbulance(
+        await service.updateAmbulance(request.id, {
+          name: request.name,
+          plateNumber: request.plateNumber,
+          crewName: request.crewName,
+        }),
+      ),
+    })),
+
+    // Réponse vide (google.protobuf.Empty) : il n'y a rien à renvoyer.
+    DeleteAmbulance: unary(async (request: DeleteAmbulanceRequest) => {
+      await service.deleteAmbulance(request.id);
+      return {};
+    }),
+
+    UpdateAmbulanceStatus: unary(async (request: UpdateAmbulanceStatusRequest) => ({
+      ambulance: toProtoAmbulance(
+        await service.updateAmbulanceStatus(
+          request.id,
+          parseStatus(request.newStatus),
+        ),
+      ),
+    })),
+
+    UpdateAmbulanceLocation: unary(async (request: UpdateAmbulanceLocationRequest) => {
+      if (!request.location) {
+        throw new InvalidArgumentError("location est obligatoire");
+      }
+      return {
+        ambulance: toProtoAmbulance(
+          await service.updateAmbulanceLocation(request.id, request.location),
+        ),
+      };
+    }),
   };
 }
