@@ -82,7 +82,7 @@ async function main() {
         plateNumber: "STREAM-TEST",
         crewName: "Equipe test",
       },
-    });
+    }, "DISPATCH");
     const assigned = await assignedEvent;
     check(
       "Mise a jour depuis l'autre processus",

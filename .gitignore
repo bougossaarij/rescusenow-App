@@ -21,3 +21,9 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+# Certificats et cles TLS locales (ne jamais commiter)
+*.pem
+*.key
+*.csr
+*.srl
+server-ext.cnf

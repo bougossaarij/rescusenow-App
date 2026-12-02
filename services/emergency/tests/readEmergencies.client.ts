@@ -1,50 +1,13 @@
-import * as path from "node:path";
 import * as grpc from "@grpc/grpc-js";
-import * as protoLoader from "@grpc/proto-loader";
-
-const definition = protoLoader.loadSync(
-  path.resolve(__dirname, "../../../proto/emergency.proto"),
-  { longs: String, enums: String, defaults: true, oneofs: true }
-);
-const proto = grpc.loadPackageDefinition(definition) as any;
-const client = new proto.rescuenow.emergency.v1.EmergencyService(
-  "localhost:50051",
-  grpc.credentials.createInsecure()
-);
-
-function call(method: string, request: object): Promise<any> {
-  return new Promise((resolve, reject) => {
-    client[method](request, (err: grpc.ServiceError | null, res: any) =>
-      err ? reject(err) : resolve(res)
-    );
-  });
-}
-
-function check(name: string, condition: boolean) {
-  console.log(`${name} : ${condition ? "OK" : "ECHEC"}`);
-}
-
-async function expectCode(name: string, code: number, request: Promise<any>) {
-  try {
-    await request;
-    console.log(`${name} : ECHEC (aurait du etre refuse)`);
-  } catch (err: any) {
-    check(`${name} (code ${err.code})`, err.code === code);
-  }
-}
-
-const base = {
-  citizenId: "citizen-test",
-  type: "EMERGENCY_TYPE_FIRE",
-  description: "Test lecture",
-  latitude: 36.8,
-  longitude: 10.18,
-};
+import { base, call, check, expectCode } from "./helpers";
 
 async function main() {
   const a = (await call("createEmergency", base)).emergency;
   const b = (
-    await call("createEmergency", { ...base, type: "EMERGENCY_TYPE_ACCIDENT" })
+    await call("createEmergency", {
+      ...base,
+      type: "EMERGENCY_TYPE_ACCIDENT",
+    })
   ).emergency;
 
   const got = (await call("getEmergency", { id: a.id })).emergency;

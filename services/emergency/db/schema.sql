@@ -20,3 +20,6 @@ CREATE TABLE IF NOT EXISTS emergency.emergencies (
 
 CREATE INDEX IF NOT EXISTS idx_emergencies_status
   ON emergency.emergencies (status);
+
+CREATE INDEX IF NOT EXISTS idx_emergencies_citizen_id
+  ON emergency.emergencies (citizen_id);

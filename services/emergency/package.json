@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "test": "tsx --test tests/emergencyEventHub.test.ts tests/security.integration.test.ts",
+    "test:integration": "tsx --test tests/postgres.integration.test.ts"
   },
   "keywords": [],
   "author": "",
@@ -14,6 +16,7 @@
   "dependencies": {
     "@grpc/grpc-js": "^1.14.7",
     "@grpc/proto-loader": "^0.8.1",
+    "@rescusenow/security": "file:../../packages/security",
     "pg": "^8.23.1"
   },
   "devDependencies": {

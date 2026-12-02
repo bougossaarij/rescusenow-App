@@ -63,17 +63,16 @@ export async function findEmergencyById(id: string): Promise<Emergency | null> {
 }
 
 export async function findEmergencies(
-  status: EmergencyStatus | null
+  status: EmergencyStatus | null,
+  citizenId?: string
 ): Promise<Emergency[]> {
-  const result =
-    status === null
-      ? await pool.query<EmergencyRow>(
-          "SELECT * FROM emergencies ORDER BY reported_at DESC"
-        )
-      : await pool.query<EmergencyRow>(
-          "SELECT * FROM emergencies WHERE status = $1 ORDER BY reported_at DESC",
-          [status]
-        );
+  const result = await pool.query<EmergencyRow>(
+    `SELECT * FROM emergencies
+     WHERE ($1::text IS NULL OR citizen_id = $1)
+       AND ($2::text IS NULL OR status = $2)
+     ORDER BY reported_at DESC`,
+    [citizenId ?? null, status]
+  );
   return result.rows.map(toEmergency);
 }
 export async function updateStatus(

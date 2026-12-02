@@ -49,6 +49,46 @@ npm run dev
 
 Le service gRPC écoute par défaut sur le port `50051`.
 
+### Démarrer AuthService
+
+AuthService utilise le schéma `auth` de la base `rescuenow`. Depuis la racine
+du dépôt, placez-vous dans son répertoire. Toutes les commandes npm ci-dessous
+doivent être exécutées depuis `services\auth` :
+
+```powershell
+Set-Location services\auth
+Copy-Item .env.example .env
+```
+
+Renseignez `DB_PASSWORD` avec le mot de passe PostgreSQL local et générez une
+clé JWT privée d'au moins 32 octets :
+
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
+```
+
+Placez la valeur générée dans `JWT_SECRET` de `services\auth\.env`, puis lancez
+le service :
+
+```powershell
+npm install
+npm test
+npm run build
+npm start
+```
+
+AuthService écoute par défaut en gRPC sur `127.0.0.1:50054`. Le transport n'a
+pas encore TLS : ne l'exposez pas sur un réseau. `Register` et `Login` sont
+implémentés, ainsi que `GetProfile` et `CreateUser`; `Logout` et
+`UpdateProfile` restent à développer. L'inscription attribue le rôle `CITIZEN`;
+Register et Login retournent un JWT d'accès de courte durée.
+
+Les appels protégés transmettent `authorization: Bearer <JWT>` en métadonnées
+gRPC. `GetProfile` n'accepte que l'identifiant du sujet du JWT; `CreateUser`
+est réservé au rôle `ADMIN`. `Register` et `Login` sont publics. Les rôles
+doivent provenir du token vérifié, jamais d'une valeur de rôle fournie par le
+client. Les rôles gérés sont `CITIZEN`, `DISPATCH`, `AMBULANCE` et `ADMIN`.
+
 ## Protobuf et tests Emergency
 
 Les enums `EmergencyType` et `EmergencyStatus` sont définis dans

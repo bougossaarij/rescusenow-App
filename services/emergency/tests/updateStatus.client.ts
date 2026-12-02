@@ -13,12 +13,12 @@ async function main() {
   await expectCode(
     "Test 1 ASSIGNED sans ambulance",
     grpc.status.INVALID_ARGUMENT,
-    call("updateEmergencyStatus", { id, newStatus: "EMERGENCY_STATUS_ASSIGNED" })
+    call("updateEmergencyStatus", { id, newStatus: "EMERGENCY_STATUS_ASSIGNED" }, "DISPATCH")
   );
   await expectCode(
     "Test 2 saut REPORTED -> ON_THE_WAY",
     grpc.status.FAILED_PRECONDITION,
-    call("updateEmergencyStatus", { id, newStatus: "EMERGENCY_STATUS_ON_THE_WAY" })
+    call("updateEmergencyStatus", { id, newStatus: "EMERGENCY_STATUS_ON_THE_WAY" }, "DISPATCH")
   );
 
   const assigned = (
@@ -26,7 +26,7 @@ async function main() {
       id,
       newStatus: "EMERGENCY_STATUS_ASSIGNED",
       ambulance,
-    })
+    }, "DISPATCH")
   ).emergency;
   check(
     "Test 3 ASSIGNED avec ambulance",
@@ -35,35 +35,24 @@ async function main() {
       assigned.assignedAmbulance.plateNumber === "123 TUN 4567"
   );
 
-  const onTheWay = (
-    await call("updateEmergencyStatus", {
+  await expectCode(
+    "Test 4 progression ambulance sans mapping fiable",
+    grpc.status.PERMISSION_DENIED,
+    call("updateEmergencyStatus", {
       id,
       newStatus: "EMERGENCY_STATUS_ON_THE_WAY",
-    })
-  ).emergency;
-  check(
-    "Test 4 ON_THE_WAY (ambulance conservee)",
-    onTheWay.status === "EMERGENCY_STATUS_ON_THE_WAY" &&
-      onTheWay.assignedAmbulance.ambulanceId === "amb-1"
+    }, "AMBULANCE")
   );
 
-  const resolved = (
-    await call("updateEmergencyStatus", {
-      id,
-      newStatus: "EMERGENCY_STATUS_RESOLVED",
-    })
-  ).emergency;
-  check("Test 5 RESOLVED", resolved.status === "EMERGENCY_STATUS_RESOLVED");
-
   await expectCode(
-    "Test 6 retour arriere RESOLVED -> REPORTED",
+    "Test 5 retour arriere ASSIGNED -> REPORTED",
     grpc.status.FAILED_PRECONDITION,
-    call("updateEmergencyStatus", { id, newStatus: "EMERGENCY_STATUS_REPORTED" })
+    call("updateEmergencyStatus", { id, newStatus: "EMERGENCY_STATUS_REPORTED" }, "DISPATCH")
   );
   await expectCode(
     "Test 7 statut non precise",
     grpc.status.INVALID_ARGUMENT,
-    call("updateEmergencyStatus", { id, newStatus: "EMERGENCY_STATUS_UNSPECIFIED" })
+    call("updateEmergencyStatus", { id, newStatus: "EMERGENCY_STATUS_UNSPECIFIED" }, "DISPATCH")
   );
   await expectCode(
     "Test 8 urgence inconnue",
@@ -71,11 +60,11 @@ async function main() {
     call("updateEmergencyStatus", {
       id: "00000000-0000-0000-0000-000000000000",
       newStatus: "EMERGENCY_STATUS_ON_THE_WAY",
-    })
+    }, "DISPATCH")
   );
 
   const final = (await call("getEmergency", { id })).emergency;
-  check("Test 9 lecture finale", final.status === "EMERGENCY_STATUS_RESOLVED");
+  check("Test 8 etat final", final.status === "EMERGENCY_STATUS_ASSIGNED");
 }
 
 main().catch((err) => console.error("Erreur du test :", err));

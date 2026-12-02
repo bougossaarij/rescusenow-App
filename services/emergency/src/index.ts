@@ -4,6 +4,7 @@ import { config } from "./config";
 import { pool } from "./db/pool";
 import { startEmergencyEventListener } from "./events/emergencyEventHub";
 import { startServer } from "./grpc/server";
+import { createEmergencyJwtVerifier } from "./security/jwt";
 
 async function main() {
   await pool.query("SELECT 1");
@@ -11,8 +12,9 @@ async function main() {
   const schemaPath = path.resolve(__dirname, "../db/schema.sql");
   await pool.query(await readFile(schemaPath, "utf8"));
   console.log("Schema Emergency pret");
+  const jwtVerifier = createEmergencyJwtVerifier(config.jwt);
   const stopEmergencyEventListener = await startEmergencyEventListener();
-  const server = await startServer(config.port);
+  const server = await startServer(config.port, jwtVerifier);
   console.log(`Emergency Service (gRPC) en ecoute sur le port ${config.port}`);
 
   let shuttingDown = false;
