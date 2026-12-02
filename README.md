@@ -67,8 +67,8 @@ clé JWT privée d'au moins 32 octets :
 node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
 ```
 
-Placez la valeur générée dans `JWT_SECRET` de `services\auth\.env`, puis lancez
-le service :
+Placez la valeur générée dans `JWT_HS256_SECRET` du fichier `.env` à la racine
+du dépôt, puis lancez le service :
 
 ```powershell
 npm install

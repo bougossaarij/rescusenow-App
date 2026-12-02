@@ -1,13 +1,11 @@
 import * as path from "node:path";
 import * as grpc from "@grpc/grpc-js";
 import * as protoLoader from "@grpc/proto-loader";
-import { config } from "../config";
 import * as emergencyRepository from "../db/emergencyRepository";
 import { subscribeToEmergency } from "../events/emergencyEventHub";
 import { createEmergencyAuthInterceptor } from "../security/jwt";
 import type { JwtVerifier } from "@rescusenow/security";
 import { createEmergencyHandlers } from "./emergencyHandlers";
-import { createEmergencyServerCredentials } from "./tlsCredentials";
 
 const PROTO_PATH = path.resolve(
   __dirname,
@@ -38,15 +36,10 @@ export function startServer(
     })
   );
 
-  const serverCredentials = createEmergencyServerCredentials(
-    config.grpcTls.certificatePath,
-    config.grpcTls.privateKeyPath
-  );
-
   return new Promise((resolve, reject) => {
     server.bindAsync(
-      `0.0.0.0:${port}`,
-      serverCredentials,
+      `127.0.0.1:${port}`,
+      grpc.ServerCredentials.createInsecure(),
       (err) => (err ? reject(err) : resolve(server))
     );
   });

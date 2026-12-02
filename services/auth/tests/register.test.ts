@@ -161,6 +161,28 @@ test("Login returns the user and a valid token for correct credentials", async (
   assert.equal(claims.sub, result.user.id);
 });
 
+test("Login preserves ADMIN in the user and JWT claims", async () => {
+  const { auth } = createService();
+  await auth.createUser(
+    {
+      fullName: "Development Admin",
+      email: "admin@example.test",
+      password: "A secure admin password",
+    },
+    "ADMIN"
+  );
+
+  const result = await auth.login({
+    email: "admin@example.test",
+    password: "A secure admin password",
+  });
+
+  assert.equal(result.user.role, "ADMIN");
+  const claims = jwt.verify(result.accessToken, JWT_SECRET);
+  assert.ok(claims !== null && typeof claims === "object");
+  assert.equal(claims.role, "ADMIN");
+});
+
 test("Login refuses inactive accounts with the same generic message", async () => {
   const { auth, setUserActive } = createService();
   const email = "inactive@example.com";

@@ -13,15 +13,10 @@ Les autres paramètres sont :
 - `JWT_ISSUER` (optionnel, valeur par défaut `rescuenow-auth`)
 - `JWT_PUBLIC_KEYS_PATH` (optionnel, chemin absolu vers un répertoire externe
   contenant les clés publiques RSA; sans ce paramètre, seul `HS256` est activé)
-- `EMERGENCY_TLS_CERT_PATH` et `EMERGENCY_TLS_KEY_PATH` (obligatoires, chemins
-  absolus vers le certificat serveur et sa clé privée externe)
 
-Le serveur gRPC exige TLS et ne propose pas de repli vers une connexion en clair.
-Les clients doivent vérifier le certificat serveur. Pour les clients manuels de
-test, le certificat CA est chargé depuis `EMERGENCY_TLS_CA_PATH`, qui doit aussi
-être un chemin absolu. Les autres microservices devront être configurés pour
-faire confiance à cette CA avant de se connecter à Emergency. Le mode déployé
-est TLS serveur seul; l'authentification applicative reste assurée par les JWT.
+En environnement local, le serveur gRPC utilise une connexion sans TLS et
+écoute uniquement sur `127.0.0.1`. Ne l'exposez pas à un réseau non fiable.
+L'authentification applicative reste assurée par les JWT.
 
 Si `JWT_PUBLIC_KEYS_PATH` est configuré, le répertoire externe contient un
 fichier PEM de clé publique par `kid`, nommé `<kid>.pem`. Emergency rejette les
@@ -41,11 +36,12 @@ npm run build
 Les tests RS256 utilisent une paire éphémère créée uniquement en mémoire; aucune
 clé de test ou opérationnelle n'est écrite sur disque.
 
-Le test de transport TLS réel est ignoré si les certificats externes ne sont
-pas configurés. Pour l'activer, fournir `EMERGENCY_TLS_CERT_PATH`,
+Un test TLS autonome est ignoré si les certificats externes ne sont pas
+configurés. Pour l'activer, fournir `EMERGENCY_TLS_CERT_PATH`,
 `EMERGENCY_TLS_KEY_PATH`, `EMERGENCY_TLS_CA_PATH` et
 `EMERGENCY_TLS_TEST_SERVER_NAME` (nom DNS présent dans le SAN du certificat).
-Ce test réutilise ces fichiers sans en générer ni en stocker.
+Ce test utilise un serveur de test TLS séparé; le serveur local Emergency reste
+sans TLS.
 
 Les clients manuels dans `tests/` requièrent un JWT valide par rôle via
 `EMERGENCY_TEST_CITIZEN_TOKEN`, `EMERGENCY_TEST_DISPATCH_TOKEN`,

@@ -7,6 +7,7 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
+    "seed:admin": "tsx src/scripts/seedAdmin.ts",
     "test": "tsx --test tests/register.test.ts tests/authSecurity.test.ts tests/rsaKeyLoader.test.ts",
     "test:integration": "tsx --test tests/postgres.integration.test.ts"
   },

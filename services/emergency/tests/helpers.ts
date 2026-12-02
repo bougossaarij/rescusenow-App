@@ -1,5 +1,4 @@
 import * as path from "node:path";
-import { readFileSync } from "node:fs";
 import * as grpc from "@grpc/grpc-js";
 import * as protoLoader from "@grpc/proto-loader";
 
@@ -13,21 +12,10 @@ const definition = protoLoader.loadSync(
 const proto = grpc.loadPackageDefinition(definition) as any;
 const EmergencyService = proto.rescuenow.emergency.v1.EmergencyService;
 
-function loadTrustedServerCa(): Buffer {
-  const caPath = process.env.EMERGENCY_TLS_CA_PATH;
-  if (!caPath) {
-    throw new Error("EMERGENCY_TLS_CA_PATH est requis pour les clients de test");
-  }
-  if (!path.isAbsolute(caPath)) {
-    throw new Error("EMERGENCY_TLS_CA_PATH doit etre un chemin absolu");
-  }
-  return readFileSync(caPath);
-}
-
 export function createEmergencyClient(address: string): any {
   return new EmergencyService(
     address,
-    grpc.credentials.createSsl(loadTrustedServerCa())
+    grpc.credentials.createInsecure()
   );
 }
 

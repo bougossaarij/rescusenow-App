@@ -1,11 +1,13 @@
 import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import {
   loadRsaKeyMaterial,
   readRsaKeyPaths,
 } from "./security/rsaKeyLoader";
 
-if (existsSync(".env")) {
-  process.loadEnvFile(".env");
+const envPath = resolve(__dirname, "../../../.env");
+if (existsSync(envPath)) {
+  process.loadEnvFile(envPath);
 }
 
 function required(name: string): string {
@@ -24,9 +26,9 @@ function positiveInteger(name: string, value: string): number {
   return parsed;
 }
 
-const jwtSecret = required("JWT_SECRET");
+const jwtSecret = required("JWT_HS256_SECRET");
 if (Buffer.byteLength(jwtSecret, "utf8") < 32) {
-  throw new Error("JWT_SECRET doit contenir au moins 32 octets");
+  throw new Error("JWT_HS256_SECRET doit contenir au moins 32 octets");
 }
 
 const jwtRsaKeyPaths = readRsaKeyPaths(process.env);

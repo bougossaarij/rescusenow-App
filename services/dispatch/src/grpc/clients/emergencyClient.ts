@@ -8,6 +8,7 @@ import type {
 } from "./types";
 import { parseRemoteEnum, RemoteProtocolError, unaryCall } from "./errors";
 import type { UnaryCallback } from "./errors";
+import { createAuthorizationMetadata } from "../requestAuthorization";
 import { protoServices } from "../loadProto";
 
 interface EmergencyMessage {
@@ -31,6 +32,7 @@ interface UpdateEmergencyStatusResponse {
 interface EmergencyRpcClient extends grpc.Client {
   GetEmergency(
     request: { id: string },
+    metadata: grpc.Metadata,
     callback: UnaryCallback<GetEmergencyResponse>,
   ): grpc.ClientUnaryCall;
   UpdateEmergencyStatus(
@@ -39,6 +41,7 @@ interface EmergencyRpcClient extends grpc.Client {
       newStatus: string;
       ambulance?: RemoteAmbulanceSummary;
     },
+    metadata: grpc.Metadata,
     callback: UnaryCallback<UpdateEmergencyStatusResponse>,
   ): grpc.ClientUnaryCall;
 }
@@ -100,7 +103,12 @@ export class GrpcEmergencyClient implements EmergencyGateway {
     const response = await unaryCall<GetEmergencyResponse>(
       "EMERGENCY",
       "GetEmergency",
-      (callback) => this.client.GetEmergency({ id }, callback),
+      (callback) =>
+        this.client.GetEmergency(
+          { id },
+          createAuthorizationMetadata(),
+          callback,
+        ),
     );
     return toRemoteEmergency("GetEmergency", response.emergency);
   }
@@ -120,6 +128,7 @@ export class GrpcEmergencyClient implements EmergencyGateway {
             newStatus: `EMERGENCY_STATUS_${status}`,
             ...(ambulance ? { ambulance } : {}),
           },
+          createAuthorizationMetadata(),
           callback,
         ),
     );

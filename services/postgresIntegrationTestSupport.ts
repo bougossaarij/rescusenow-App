@@ -88,7 +88,7 @@ function configureServiceEnvironment(service: "auth" | "emergency"): void {
   process.env.DB_PASSWORD = target.password;
 
   if (service === "auth") {
-    process.env.JWT_SECRET = randomBytes(32).toString("base64url");
+    process.env.JWT_HS256_SECRET = randomBytes(32).toString("base64url");
     process.env.JWT_PRIVATE_KEY_PATH = "";
     process.env.JWT_ACTIVE_KID = "";
     process.env.JWT_PUBLIC_KEYS_PATH = "";

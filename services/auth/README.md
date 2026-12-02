@@ -1,8 +1,9 @@
 # AuthService JWT key configuration
 
-AuthService continues to issue HS256 tokens using `JWT_SECRET`. When all
-optional RSA settings are configured, it also verifies RS256 tokens against
-the public key ring. This does not switch the signing algorithm.
+AuthService continues to issue HS256 tokens using `JWT_HS256_SECRET`, shared
+with Emergency. When all optional RSA settings are configured, it also verifies
+RS256 tokens against the public key ring. This does not switch the signing
+algorithm.
 
 ## Optional RSA key loading
 
@@ -22,7 +23,7 @@ only.
 
 All three RSA variables are optional while HS256 remains active. If any is
 provided, all are required and AuthService validates the files at startup.
-`JWT_SECRET` remains required until a separate signing migration.
+`JWT_HS256_SECRET` remains required and must contain at least 32 bytes.
 
 ## Generate a local key pair (PowerShell)
 
@@ -95,3 +96,28 @@ registration persistence and email uniqueness, BCrypt storage, valid and
 invalid login, inactive-account rejection, and profile retrieval. It deletes
 only the uniquely identified users created by each test. PostgreSQL errors
 and credentials are not printed.
+
+## Development-only administrator seed
+
+`npm run seed:admin` creates one administrator directly in `auth.users`; it
+does not change Register or Login. It requires `NODE_ENV=development`,
+`ALLOW_ADMIN_SEED=true`, and `ADMIN_SEED_DATABASE_CONFIRM` to exactly match
+the configured `DB_NAME`. It also refuses database names containing `prod`.
+If the email already exists, the seed fails without changing that account.
+
+Set `ADMIN_SEED_EMAIL` and `ADMIN_SEED_PASSWORD` locally. Use a strong password
+of 8-72 UTF-8 bytes; do not put a real password in this README, source code, or
+any versioned file. The seed loads the repository-root `.env` and writes only
+a BCrypt hash. Its success or failure output never includes the email,
+password, hash, or token. It is intentionally not run by build, test, or
+service startup commands.
+
+Local-only settings:
+
+```text
+NODE_ENV=development
+ALLOW_ADMIN_SEED=true
+ADMIN_SEED_EMAIL=admin.dev@rescusenow.local
+ADMIN_SEED_PASSWORD=<set locally to a strong password>
+ADMIN_SEED_DATABASE_CONFIRM=<exact configured DB_NAME>
+```

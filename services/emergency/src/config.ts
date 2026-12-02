@@ -1,23 +1,16 @@
 import { existsSync } from "node:fs";
-import { isAbsolute } from "node:path";
+import { resolve } from "node:path";
 import { loadPublicKeys } from "./security/publicKeyLoader";
 
-if (existsSync(".env")) {
-  process.loadEnvFile(".env");
+const envPath = resolve(__dirname, "../../../.env");
+if (existsSync(envPath)) {
+  process.loadEnvFile(envPath);
 }
 
 function required(name: string): string {
   const value = process.env[name];
   if (!value) {
     throw new Error(`Variable d'environnement manquante : ${name}`);
-  }
-  return value;
-}
-
-function requiredAbsolutePath(name: string): string {
-  const value = required(name);
-  if (!isAbsolute(value)) {
-    throw new Error(`La variable ${name} doit contenir un chemin absolu`);
   }
   return value;
 }
@@ -42,9 +35,5 @@ export const config = {
     issuer: process.env.JWT_ISSUER ?? "rescuenow-auth",
     hs256Secret: jwtHs256Secret,
     rs256PublicKeys: jwtPublicKeysPath ? loadPublicKeys(jwtPublicKeysPath) : {},
-  },
-  grpcTls: {
-    certificatePath: requiredAbsolutePath("EMERGENCY_TLS_CERT_PATH"),
-    privateKeyPath: requiredAbsolutePath("EMERGENCY_TLS_KEY_PATH"),
   },
 };

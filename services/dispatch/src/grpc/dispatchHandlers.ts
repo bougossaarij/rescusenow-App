@@ -6,17 +6,20 @@ import {
   toProtoAssignment,
   toProtoAssignmentEvent,
 } from "./mappers";
+import { withRequestAuthorization } from "./requestAuthorization";
 
 function unary<Request, Response>(
   handler: (request: Request) => Promise<Response>,
 ): grpc.handleUnaryCall<Request, Response> {
   return (call, callback) => {
-    Promise.resolve()
-      .then(() => handler(call.request))
-      .then(
-        (response) => callback(null, response),
-        (error: unknown) => callback(toGrpcError(error)),
-      );
+    withRequestAuthorization(call.metadata, () => {
+      Promise.resolve()
+        .then(() => handler(call.request))
+        .then(
+          (response) => callback(null, response),
+          (error: unknown) => callback(toGrpcError(error)),
+        );
+    });
   };
 }
 

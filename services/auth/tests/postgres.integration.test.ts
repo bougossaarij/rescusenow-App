@@ -32,7 +32,7 @@ async function loadAuthContext() {
     userRepository,
     auth: new AuthService(
       userRepository,
-      new JwtService(process.env.JWT_SECRET ?? "")
+      new JwtService(process.env.JWT_HS256_SECRET ?? "")
     ),
     EmailAlreadyExistsError,
     InvalidCredentialsError,

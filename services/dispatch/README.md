@@ -22,6 +22,15 @@ défaut est `50053`.
 La migration doit être appliquée avant le démarrage. Elle ne modifie que le
 schéma `dispatch`.
 
+## Authentification vers Emergency
+
+Pour les appels Dispatch qui consultent ou mettent à jour une urgence, le
+client appelant doit transmettre le JWT reçu d'Auth dans les métadonnées gRPC
+`authorization`, au format `Bearer <access_token>`. Dispatch relaie cette
+métadonnée à `GetEmergency` et `UpdateEmergencyStatus`; Emergency reste chargé
+de vérifier le jeton et le rôle. Dispatch ne crée pas de jeton. Sans métadonnée
+Bearer, Emergency rejette l'appel protégé.
+
 ## Tests
 
 Depuis `services/dispatch` :
