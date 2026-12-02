@@ -1,20 +1,26 @@
-import { useEffect, useState } from "react";
-import { ambulanceClient } from "./api/client";
+import { NavLink, Route, Routes } from "react-router-dom";
+import AmbulancesPage from "./pages/AmbulancesPage";
+
+function Home() {
+  return <p>Tableau de bord : statistiques à venir.</p>;
+}
 
 export default function App() {
-  const [message, setMessage] = useState("Connexion en cours...");
-
-  useEffect(() => {
-    ambulanceClient
-      .listAmbulances({})
-      .then((res) => setMessage(`Connexion OK : ${res.ambulances.length} ambulance(s)`))
-      .catch((err) => setMessage(`Échec : ${String(err)}`));
-  }, []);
-
   return (
-    <main style={{ padding: 24, fontFamily: "sans-serif" }}>
-      <h1>RescueNow Admin</h1>
-      <p>{message}</p>
-    </main>
+    <div className="app">
+      <header>
+        <h1>RescueNow Admin</h1>
+        <nav>
+          <NavLink to="/" end>Tableau de bord</NavLink>
+          <NavLink to="/ambulances">Ambulances</NavLink>
+        </nav>
+      </header>
+      <main>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/ambulances" element={<AmbulancesPage />} />
+        </Routes>
+      </main>
+    </div>
   );
 }
