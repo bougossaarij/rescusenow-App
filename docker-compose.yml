@@ -1,4 +1,13 @@
 services:
+  envoy:
+    image: envoyproxy/envoy:v1.32-latest
+    container_name: rescuenow-envoy
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./infra/envoy/envoy.yaml:/etc/envoy/envoy.yaml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
   postgres:
     image: postgres:18
     container_name: rescuenow-db
