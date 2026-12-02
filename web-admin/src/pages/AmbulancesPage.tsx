@@ -132,8 +132,8 @@ export default function AmbulancesPage() {
                 {a.location
                   ? `${a.location.latitude.toFixed(4)}, ${a.location.longitude.toFixed(4)}`
                   : "—"}
-                {a.locationUpdatedAt && (
-                  <small> ({timestampDate(a.locationUpdatedAt).toLocaleTimeString()})</small>
+                {a.lastLocationUpdate && (
+                  <small> ({timestampDate(a.lastLocationUpdate).toLocaleTimeString()})</small>
                 )}
               </td>
               <td>
