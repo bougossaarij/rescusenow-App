@@ -5,6 +5,8 @@ import { isAbsolute, join, resolve } from "node:path";
 const KID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const PRIVATE_KEY_PEM_PATTERN =
   /-----BEGIN (?:RSA |ENCRYPTED )?PRIVATE KEY-----/;
+const CERTIFICATE_PEM_PATTERN =
+  /-----BEGIN (?:X509 |TRUSTED )?CERTIFICATE-----/;
 
 export function loadPublicKeys(
   directoryPath: string
@@ -36,6 +38,11 @@ export function loadPublicKeys(
     if (PRIVATE_KEY_PEM_PATTERN.test(pem)) {
       throw new Error(
         `Une cle privee ne peut pas etre placee dans le trousseau public : ${entry.name}`
+      );
+    }
+    if (CERTIFICATE_PEM_PATTERN.test(pem)) {
+      throw new Error(
+        `Un certificat TLS ne peut pas etre utilise comme cle JWT : ${entry.name}`
       );
     }
 

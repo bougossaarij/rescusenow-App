@@ -26,6 +26,7 @@ const jwtHs256Secret = required("JWT_HS256_SECRET");
 if (Buffer.byteLength(jwtHs256Secret, "utf8") < 32) {
   throw new Error("JWT_HS256_SECRET doit contenir au moins 32 octets");
 }
+const jwtPublicKeysPath = process.env.JWT_PUBLIC_KEYS_PATH;
 
 export const config = {
   port: Number(process.env.PORT ?? 50051),
@@ -40,7 +41,7 @@ export const config = {
   jwt: {
     issuer: process.env.JWT_ISSUER ?? "rescuenow-auth",
     hs256Secret: jwtHs256Secret,
-    rs256PublicKeys: loadPublicKeys(required("JWT_PUBLIC_KEYS_PATH")),
+    rs256PublicKeys: jwtPublicKeysPath ? loadPublicKeys(jwtPublicKeysPath) : {},
   },
   grpcTls: {
     certificatePath: requiredAbsolutePath("EMERGENCY_TLS_CERT_PATH"),

@@ -39,13 +39,19 @@ export const EMERGENCY_METHOD_POLICIES = {
 export function createEmergencyJwtVerifier(options: {
   issuer: string;
   hs256Secret: string;
-  rs256PublicKeys: Readonly<Record<string, string>>;
+  rs256PublicKeys?: Readonly<Record<string, string>>;
 }): JwtVerifier {
+  const rs256PublicKeys = options.rs256PublicKeys ?? {};
+  const algorithms =
+    Object.keys(rs256PublicKeys).length > 0
+      ? (["HS256", "RS256"] as const)
+      : (["HS256"] as const);
+
   return new JwtVerifier({
     issuer: options.issuer,
-    algorithms: ["HS256", "RS256"],
+    algorithms,
     hs256Secret: options.hs256Secret,
-    rs256PublicKeys: options.rs256PublicKeys,
+    rs256PublicKeys,
     maxTokenLifetimeSeconds: 15 * 60,
   });
 }

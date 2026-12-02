@@ -2,15 +2,17 @@
 
 ## Configuration de l'authentification
 
-Le service vérifie les JWT émis par AuthService avec `HS256` et `RS256` pendant
-la transition. Le secret HS256 existant doit être fourni au processus Emergency
-via le gestionnaire de secrets de l'environnement, sous `JWT_HS256_SECRET`.
-Il n'est ni lu depuis le client ni stocké dans ce dépôt.
+Le service vérifie les JWT émis par AuthService avec `HS256` et, lorsque des
+clés RSA sont configurées, `RS256` pendant la transition. Le secret HS256
+existant doit être fourni au processus Emergency via le gestionnaire de secrets
+de l'environnement, sous `JWT_HS256_SECRET`. Il doit contenir au moins
+32 octets. Il n'est ni lu depuis le client ni stocké dans ce dépôt.
 
 Les autres paramètres sont :
 
 - `JWT_ISSUER` (optionnel, valeur par défaut `rescuenow-auth`)
-- `JWT_PUBLIC_KEYS_PATH` (obligatoire, chemin absolu vers un répertoire externe)
+- `JWT_PUBLIC_KEYS_PATH` (optionnel, chemin absolu vers un répertoire externe
+  contenant les clés publiques RSA; sans ce paramètre, seul `HS256` est activé)
 - `EMERGENCY_TLS_CERT_PATH` et `EMERGENCY_TLS_KEY_PATH` (obligatoires, chemins
   absolus vers le certificat serveur et sa clé privée externe)
 
@@ -21,11 +23,11 @@ test, le certificat CA est chargé depuis `EMERGENCY_TLS_CA_PATH`, qui doit auss
 faire confiance à cette CA avant de se connecter à Emergency. Le mode déployé
 est TLS serveur seul; l'authentification applicative reste assurée par les JWT.
 
-Le répertoire externe contient un fichier PEM public par `kid`, nommé
-`<kid>.pem`. Emergency rejette les clés privées, les clés non-RSA et les clés
-RSA de moins de 3072 bits. Il ne charge aucune clé privée. La configuration
-exige au moins une clé publique au démarrage et le vérificateur limite la durée
-de validité des tokens à 15 minutes.
+Si `JWT_PUBLIC_KEYS_PATH` est configuré, le répertoire externe contient un
+fichier PEM de clé publique par `kid`, nommé `<kid>.pem`. Emergency rejette les
+clés privées, les certificats TLS, les clés non-RSA et les clés RSA de moins de
+3072 bits. Il ne charge aucune clé privée. Le vérificateur exige toujours un
+issuer valide et limite la durée de validité des tokens à 15 minutes.
 
 ## Tests
 
