@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { ambulanceClient } from "../api/client";
+import Icon from "../components/Icon";
 import type { Ambulance } from "../gen/rescuenow/ambulance/v1/ambulance_pb";
 import { AmbulanceStatus } from "../gen/rescuenow/common/v1/common_pb";
 import { errorMessage } from "../lib/errors";
 
 const LABEL: Record<number, string> = {
   [AmbulanceStatus.AVAILABLE]: "Disponible",
-  [AmbulanceStatus.BUSY]: "Occupée",
+  [AmbulanceStatus.BUSY]: "En intervention",
   [AmbulanceStatus.OFFLINE]: "Hors ligne",
 };
 const CSS: Record<number, string> = {
@@ -15,33 +16,27 @@ const CSS: Record<number, string> = {
   [AmbulanceStatus.BUSY]: "busy",
   [AmbulanceStatus.OFFLINE]: "offline",
 };
+const EMPTY_FORM = { name: "", plateNumber: "", crewName: "" };
 
 export default function AmbulancesPage() {
   const [ambulances, setAmbulances] = useState<Ambulance[]>([]);
   const [filter, setFilter] = useState<AmbulanceStatus>(AmbulanceStatus.UNSPECIFIED);
   const [error, setError] = useState("");
-  const [form, setForm] = useState({ name: "", plateNumber: "", crewName: "" });
-
-  const load = useCallback(async () => {
-    try {
-      const res = await ambulanceClient.listAmbulances({ statusFilter: filter });
-      setAmbulances(res.ambulances);
-      setError("");
-    } catch (e) {
-      setError(errorMessage(e));
-    }
-  }, [filter]);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingId, setEditingId] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     async function fetchAmbulances() {
       try {
-        const res = await ambulanceClient.listAmbulances({ statusFilter: filter });
+        const result = await ambulanceClient.listAmbulances({ statusFilter: filter });
         if (cancelled) return;
-        setAmbulances(res.ambulances);
+        setAmbulances(result.ambulances);
         setError("");
-      } catch (e) {
-        if (!cancelled) setError(errorMessage(e));
+      } catch (requestError) {
+        if (!cancelled) setError(errorMessage(requestError));
       }
     }
 
@@ -49,110 +44,223 @@ export default function AmbulancesPage() {
     return () => {
       cancelled = true;
     };
-  }, [filter]);
+  }, [filter, reloadKey]);
 
-  // Exécute une action puis recharge la liste ; affiche l'erreur du service si elle échoue.
   async function run(action: () => Promise<unknown>) {
     try {
       await action();
-      await load();
-    } catch (e) {
-      setError(errorMessage(e));
+      setReloadKey((key) => key + 1);
+    } catch (requestError) {
+      setError(errorMessage(requestError));
     }
   }
 
-  function onCreate(event: FormEvent) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void run(async () => {
-      await ambulanceClient.createAmbulance(form);
-      setForm({ name: "", plateNumber: "", crewName: "" });
-    });
-  }
-
-  function onEdit(a: Ambulance) {
-    const name = window.prompt("Nom", a.name);
-    if (name === null) return;
-    const plateNumber = window.prompt("Immatriculation", a.plateNumber);
-    if (plateNumber === null) return;
-    const crewName = window.prompt("Équipe", a.crewName);
-    if (crewName === null) return;
-    void run(() => ambulanceClient.updateAmbulance({ id: a.id, name, plateNumber, crewName }));
-  }
-
-  function onDelete(a: Ambulance) {
-    if (window.confirm(`Supprimer ${a.name} ?`)) {
-      void run(() => ambulanceClient.deleteAmbulance({ id: a.id }));
+    try {
+      if (editingId) {
+        await ambulanceClient.updateAmbulance({ id: editingId, ...form });
+      } else {
+        await ambulanceClient.createAmbulance(form);
+      }
+      setForm(EMPTY_FORM);
+      setEditingId("");
+      setFormOpen(false);
+      setReloadKey((key) => key + 1);
+    } catch (requestError) {
+      setError(errorMessage(requestError));
     }
   }
 
-  function setStatus(a: Ambulance, status: AmbulanceStatus) {
-    void run(() => ambulanceClient.updateAmbulanceStatus({ id: a.id, newStatus: status }));
+  function startEdit(ambulance: Ambulance) {
+    setEditingId(ambulance.id);
+    setForm({
+      name: ambulance.name,
+      plateNumber: ambulance.plateNumber,
+      crewName: ambulance.crewName,
+    });
+    setFormOpen(true);
+  }
+
+  function cancelEdit() {
+    setEditingId("");
+    setForm(EMPTY_FORM);
+    setFormOpen(false);
+  }
+
+  function onDelete(ambulance: Ambulance) {
+    if (window.confirm(`Supprimer ${ambulance.name} ?`)) {
+      void run(() => ambulanceClient.deleteAmbulance({ id: ambulance.id }));
+    }
+  }
+
+  function setStatus(ambulance: Ambulance, status: AmbulanceStatus) {
+    void run(() =>
+      ambulanceClient.updateAmbulanceStatus({ id: ambulance.id, newStatus: status }),
+    );
   }
 
   return (
-    <section>
-      <h2>Ambulances</h2>
-      {error && <div className="error">{error}</div>}
+    <section className="page">
+      <div className="page-heading">
+        <div>
+          <h1>Ambulances</h1>
+          <p>Gestion des ambulances</p>
+        </div>
+        <button
+          className="button button-primary"
+          onClick={() => {
+            setEditingId("");
+            setForm(EMPTY_FORM);
+            setFormOpen((open) => !open);
+          }}
+          type="button"
+        >
+          <Icon name="plus" /> Ajouter une ambulance
+        </button>
+      </div>
 
-      <form onSubmit={onCreate}>
-        <input placeholder="Nom" required value={form.name}
-          onChange={(e) => setForm({ ...form, name: e.target.value })} />
-        <input placeholder="Immatriculation" required value={form.plateNumber}
-          onChange={(e) => setForm({ ...form, plateNumber: e.target.value })} />
-        <input placeholder="Équipe" value={form.crewName}
-          onChange={(e) => setForm({ ...form, crewName: e.target.value })} />
-        <button type="submit">Ajouter</button>
-      </form>
+      {error && <div className="notice error">{error}</div>}
 
-      <p>
-        Filtrer :{" "}
-        <select value={filter} onChange={(e) => setFilter(Number(e.target.value))}>
-          <option value={AmbulanceStatus.UNSPECIFIED}>Toutes</option>
-          <option value={AmbulanceStatus.AVAILABLE}>Disponibles</option>
-          <option value={AmbulanceStatus.BUSY}>Occupées</option>
-          <option value={AmbulanceStatus.OFFLINE}>Hors ligne</option>
-        </select>
-      </p>
+      {formOpen && (
+        <form className="panel ambulance-form" onSubmit={(event) => void onSubmit(event)}>
+          <div className="panel-heading">
+            <div>
+              <h2>{editingId ? "Modifier l’ambulance" : "Nouvelle ambulance"}</h2>
+              <p>Renseigne les informations du véhicule.</p>
+            </div>
+            <button aria-label="Fermer le formulaire" className="icon-button" onClick={cancelEdit} type="button">
+              <Icon name="close" />
+            </button>
+          </div>
+          <div className="form-grid">
+            <label className="field" htmlFor="ambulance-name">
+              <span>Nom du véhicule</span>
+              <input
+                id="ambulance-name"
+                maxLength={100}
+                onChange={(event) => setForm({ ...form, name: event.target.value })}
+                required
+                value={form.name}
+              />
+            </label>
+            <label className="field" htmlFor="ambulance-plate">
+              <span>Immatriculation</span>
+              <input
+                id="ambulance-plate"
+                maxLength={20}
+                onChange={(event) => setForm({ ...form, plateNumber: event.target.value })}
+                required
+                value={form.plateNumber}
+              />
+            </label>
+            <label className="field" htmlFor="ambulance-crew">
+              <span>Équipe</span>
+              <input
+                id="ambulance-crew"
+                maxLength={120}
+                onChange={(event) => setForm({ ...form, crewName: event.target.value })}
+                value={form.crewName}
+              />
+            </label>
+          </div>
+          <div className="form-actions">
+            <button className="button button-secondary" onClick={cancelEdit} type="button">
+              <Icon name="close" /> Annuler
+            </button>
+            <button className="button button-primary" type="submit">
+              <Icon name={editingId ? "save" : "plus"} />
+              {editingId ? "Enregistrer" : "Ajouter le véhicule"}
+            </button>
+          </div>
+        </form>
+      )}
 
-      <table>
-        <thead>
-          <tr>
-            <th>Nom</th><th>Immatriculation</th><th>Équipe</th>
-            <th>Statut</th><th>Dernière position</th><th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {ambulances.map((a) => (
-            <tr key={a.id}>
-              <td>{a.name}</td>
-              <td>{a.plateNumber}</td>
-              <td>{a.crewName || "—"}</td>
-              <td><span className={`badge ${CSS[a.status]}`}>{LABEL[a.status]}</span></td>
-              <td>
-                {a.location
-                  ? `${a.location.latitude.toFixed(4)}, ${a.location.longitude.toFixed(4)}`
-                  : "—"}
-                {a.lastLocationUpdate && (
-                  <small> ({timestampDate(a.lastLocationUpdate).toLocaleTimeString()})</small>
-                )}
-              </td>
-              <td>
-                {a.status === AmbulanceStatus.OFFLINE && (
-                  <button onClick={() => setStatus(a, AmbulanceStatus.AVAILABLE)}>Mettre disponible</button>
-                )}
-                {a.status === AmbulanceStatus.AVAILABLE && (
-                  <button onClick={() => setStatus(a, AmbulanceStatus.OFFLINE)}>Mettre hors ligne</button>
-                )}
-                {a.status === AmbulanceStatus.BUSY && <small>Gérée par Dispatch </small>}
-                <button onClick={() => onEdit(a)}>Modifier</button>
-                <button disabled={a.status === AmbulanceStatus.BUSY} onClick={() => onDelete(a)}>
-                  Supprimer
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="panel list-panel">
+        <div className="toolbar">
+          <label className="select-field" htmlFor="ambulance-status-filter">
+            <span>Disponibilité</span>
+            <select
+              id="ambulance-status-filter"
+              onChange={(event) => setFilter(Number(event.target.value))}
+              value={filter}
+            >
+              <option value={AmbulanceStatus.UNSPECIFIED}>Tous les statuts</option>
+              <option value={AmbulanceStatus.AVAILABLE}>Disponibles</option>
+              <option value={AmbulanceStatus.BUSY}>En intervention</option>
+              <option value={AmbulanceStatus.OFFLINE}>Hors ligne</option>
+            </select>
+          </label>
+          <span className="result-count">{ambulances.length} véhicule{ambulances.length === 1 ? "" : "s"}</span>
+        </div>
+
+        <div className="table-scroll">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Véhicule</th>
+                <th>Immatriculation</th>
+                <th>Équipe</th>
+                <th>Statut</th>
+                <th>Dernière position</th>
+                <th><span className="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {ambulances.map((ambulance) => (
+                <tr key={ambulance.id}>
+                  <td><strong>{ambulance.name}</strong></td>
+                  <td><span className="table-id">{ambulance.plateNumber}</span></td>
+                  <td>{ambulance.crewName || "—"}</td>
+                  <td><span className={`badge ${CSS[ambulance.status] ?? "offline"}`}>{LABEL[ambulance.status] ?? "Inconnu"}</span></td>
+                  <td>
+                    {ambulance.location
+                      ? `${ambulance.location.latitude.toFixed(4)}, ${ambulance.location.longitude.toFixed(4)}`
+                      : "—"}
+                    {ambulance.lastLocationUpdate && (
+                      <small className="table-subtext">
+                        {timestampDate(ambulance.lastLocationUpdate).toLocaleTimeString("fr-FR", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </small>
+                    )}
+                  </td>
+                  <td className="row-actions">
+                    <button className="text-button" onClick={() => startEdit(ambulance)} type="button">
+                      <Icon name="edit" /> Modifier
+                    </button>
+                    <select
+                      aria-label={`Statut de ${ambulance.name}`}
+                      disabled={ambulance.status === AmbulanceStatus.BUSY}
+                      onChange={(event) => setStatus(ambulance, Number(event.target.value))}
+                      value={ambulance.status}
+                    >
+                      <option value={AmbulanceStatus.AVAILABLE}>Disponible</option>
+                      <option value={AmbulanceStatus.OFFLINE}>Hors ligne</option>
+                    </select>
+                    <button
+                      className="text-button danger-text"
+                      disabled={ambulance.status === AmbulanceStatus.BUSY}
+                      onClick={() => onDelete(ambulance)}
+                      type="button"
+                    >
+                      <Icon name="trash" /> Supprimer
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {ambulances.length === 0 && (
+            <div className="empty-state">
+              <span className="empty-icon">🚑</span>
+              <strong>Aucune ambulance trouvée</strong>
+              <p>Ajoute un véhicule ou modifie le filtre sélectionné.</p>
+            </div>
+          )}
+        </div>
+      </div>
     </section>
   );
 }

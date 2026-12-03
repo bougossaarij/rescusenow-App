@@ -73,3 +73,13 @@ export default defineConfig([
 ])
 
 ```
+
+## Ambulance user accounts
+
+The Web Admin's **Utilisateurs** page creates a user with the `AMBULANCE` role. It verifies the
+administrator credentials through Auth `Login`, then calls `CreateUser` with the returned token.
+Passwords and the token are kept in memory only; password fields are cleared after each submission.
+
+The current Envoy configuration does not route Auth service requests. The page displays this
+limitation, and submissions will fail until Auth is routed through Envoy. This feature does not
+change the Auth service's network binding or the gateway configuration.

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { emergencyClient } from "../api/client";
+import Icon from "../components/Icon";
 import type { Emergency } from "../gen/rescuenow/emergency/v1/emergency_pb";
 import { errorMessage } from "../lib/errors";
 import { STATUS_CSS, STATUS_LABEL, TYPE_LABEL } from "../lib/labels";
@@ -19,24 +20,28 @@ export default function EmergencyDetailPage() {
   }, [id]);
 
   return (
-    <section>
-      <p><Link to="/emergencies">← Retour à la liste</Link></p>
-      <h2>Détails de l'urgence</h2>
-      {error && <div className="error">{error}</div>}
+    <section className="page">
+      <Link className="back-link" to="/emergencies"><Icon name="arrowLeft" /> Retour aux urgences</Link>
+      <div className="page-heading">
+        <div>
+          <h1>Détails de l’urgence</h1>
+          <p>Informations sur le signalement</p>
+        </div>
+      </div>
+      {error && <div className="notice error">{error}</div>}
       {emergency && (
-        <table>
-          <tbody>
-            <tr><th>Identifiant</th><td>{emergency.id}</td></tr>
-            <tr><th>Type</th><td>{TYPE_LABEL[emergency.type] ?? "—"}</td></tr>
-            <tr><th>Description</th><td>{emergency.description}</td></tr>
-            <tr><th>Statut</th><td><span className={`badge ${STATUS_CSS[emergency.status]}`}>{STATUS_LABEL[emergency.status] ?? "—"}</span></td></tr>
-            <tr><th>Signalée le</th><td>{emergency.reportedAt ? timestampDate(emergency.reportedAt).toLocaleString() : "—"}</td></tr>
-            <tr><th>Position</th><td>{emergency.latitude.toFixed(5)}, {emergency.longitude.toFixed(5)}</td></tr>
-            <tr><th>Citoyen</th><td>{emergency.citizenId}</td></tr>
-            <tr><th>Ambulance</th><td>{emergency.assignedAmbulance ? `${emergency.assignedAmbulance.plateNumber} (${emergency.assignedAmbulance.crewName})` : "—"}</td></tr>
-          </tbody>
-        </table>
+        <dl className="detail-card">
+          <div className="detail-item"><dt>Identifiant</dt><dd>{emergency.id}</dd></div>
+          <div className="detail-item"><dt>Type</dt><dd>{TYPE_LABEL[emergency.type] ?? "—"}</dd></div>
+          <div className="detail-item"><dt>Description</dt><dd>{emergency.description || "—"}</dd></div>
+          <div className="detail-item"><dt>Statut</dt><dd><span className={`badge ${STATUS_CSS[emergency.status] ?? ""}`}>{STATUS_LABEL[emergency.status] ?? "—"}</span></dd></div>
+          <div className="detail-item"><dt>Signalée le</dt><dd>{emergency.reportedAt ? timestampDate(emergency.reportedAt).toLocaleString("fr-FR") : "—"}</dd></div>
+          <div className="detail-item"><dt>Position</dt><dd>{emergency.latitude.toFixed(5)}, {emergency.longitude.toFixed(5)}</dd></div>
+          <div className="detail-item"><dt>Citoyen</dt><dd>{emergency.citizenId}</dd></div>
+          <div className="detail-item"><dt>Ambulance</dt><dd>{emergency.assignedAmbulance ? `${emergency.assignedAmbulance.plateNumber} (${emergency.assignedAmbulance.crewName})` : "Non affectée"}</dd></div>
+        </dl>
       )}
+      {!emergency && !error && <div className="empty-state"><strong>Chargement du signalement…</strong></div>}
     </section>
   );
 }
