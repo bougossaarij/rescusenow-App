@@ -334,6 +334,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .field input { width: 100%; min-height: 40px; }
 .field input:focus, .field select:focus { border-color: var(--accent); }
 
+.login-page { display: grid; min-height: 100vh; padding: 24px; place-items: center; }
+.login-panel { display: grid; width: min(100%, 410px); gap: 18px; padding: 30px; }
+.login-brand { display: flex; align-items: center; gap: 10px; color: var(--sidebar); font-size: 19px; font-weight: 800; }
+.login-brand img { width: 40px; height: 36px; object-fit: contain; }
+.login-panel h1 { margin: 0; font-size: 20px; }
+.login-panel > p { margin: -12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.login-form { display: grid; gap: 16px; }
+.login-form .button { width: 100%; min-height: 42px; }
+
 .settings-tabs { display: flex; gap: 4px; width: max-content; max-width: 100%; overflow-x: auto; padding: 4px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); }
 .settings-tab { min-height: 33px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 10px; font-weight: 700; white-space: nowrap; }
 .settings-tab.active { background: var(--accent-soft); color: var(--accent); }

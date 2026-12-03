@@ -85,9 +85,8 @@ export default function UsersPage() {
       <div className="provisioning-note" role="note">
         <Icon name="lock" />
         <p>
-          La création passe par le service Auth via Envoy. Son routage n’est pas encore configuré
-          dans la passerelle actuelle; les soumissions échoueront tant que ce routage n’est pas
-          configuré.
+          La création est autorisée par le service Auth après vérification de tes identifiants
+          administrateur.
         </p>
       </div>
 

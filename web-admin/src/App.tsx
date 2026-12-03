@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import {
   Link,
+  Navigate,
   NavLink,
   Outlet,
   Route,
   Routes,
   useLocation,
+  useNavigate,
 } from "react-router-dom";
+import type { ReactNode } from "react";
 import AmbulancesPage from "./pages/AmbulancesPage";
 import DashboardPage from "./pages/DashboardPage";
 import EmergenciesPage from "./pages/EmergenciesPage";
@@ -14,7 +17,9 @@ import EmergencyDetailPage from "./pages/EmergencyDetailPage";
 import ProfilePage from "./pages/ProfilePage";
 import SettingsPage from "./pages/SettingsPage";
 import UsersPage from "./pages/UsersPage";
+import LoginPage from "./pages/LoginPage";
 import Icon from "./components/Icon";
+import { clearAdminAccessToken, getAdminAccessToken } from "./api/adminSession";
 import {
   applyTheme,
   PROFILE_CHANGED_EVENT,
@@ -51,6 +56,7 @@ function initials(name: string) {
 
 function AdminLayout() {
   const location = useLocation();
+  const navigate = useNavigate();
   const [profile, setProfile] = useState(readAdminProfile().value);
   const title =
     location.pathname === "/"
@@ -107,7 +113,10 @@ function AdminLayout() {
           <button
             aria-label="Déconnexion"
             className="sidebar-logout"
-            onClick={() => window.location.assign("/login")}
+            onClick={() => {
+              clearAdminAccessToken();
+              navigate("/login", { replace: true });
+            }}
             type="button"
           >
             <Icon name="logout" />
@@ -151,10 +160,18 @@ function AdminLayout() {
   );
 }
 
+function RequireAdmin({ children }: { children: ReactNode }) {
+  if (!getAdminAccessToken()) {
+    return <Navigate replace to="/login" />;
+  }
+  return children;
+}
+
 export default function App() {
   return (
     <Routes>
-      <Route element={<AdminLayout />}>
+      <Route element={<LoginPage />} path="/login" />
+      <Route element={<RequireAdmin><AdminLayout /></RequireAdmin>}>
         <Route index element={<DashboardPage />} />
         <Route path="emergencies" element={<EmergenciesPage />} />
         <Route path="emergencies/:id" element={<EmergencyDetailPage />} />

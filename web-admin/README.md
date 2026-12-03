@@ -74,12 +74,21 @@ export default defineConfig([
 
 ```
 
-## Ambulance user accounts
+## Admin access
 
-The Web Admin's **Utilisateurs** page creates a user with the `AMBULANCE` role. It verifies the
-administrator credentials through Auth `Login`, then calls `CreateUser` with the returned token.
-Passwords and the token are kept in memory only; password fields are cleared after each submission.
+Sign in at `/login` with an account whose role is `ADMIN`. The short-lived access token is kept in
+the current browser tab's session storage and automatically sent with protected gRPC-Web calls.
+Signing out removes it.
 
-The current Envoy configuration does not route Auth service requests. The page displays this
-limitation, and submissions will fail until Auth is routed through Envoy. This feature does not
-change the Auth service's network binding or the gateway configuration.
+## Local services
+
+The web-admin connects to Envoy at `http://localhost:8080` by default. Envoy routes Auth,
+Emergency, Ambulance, and Dispatch gRPC-Web requests to the local gRPC services.
+
+On Windows with Envoy running in Docker, the Auth and Emergency services must be reachable from
+the Docker host gateway. Start them with `AUTH_GRPC_HOST=0.0.0.0` and
+`EMERGENCY_GRPC_HOST=0.0.0.0` set in their respective PowerShell sessions. Keep the host firewall
+enabled and use this plaintext local setup only on a trusted development machine.
+
+The **Utilisateurs** page creates a user with the `AMBULANCE` role. It verifies administrator
+credentials through Auth `Login`, then calls `CreateUser` with the returned token.
