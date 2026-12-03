@@ -14,6 +14,8 @@ import AmbulancesPage from "./pages/AmbulancesPage";
 import DashboardPage from "./pages/DashboardPage";
 import EmergenciesPage from "./pages/EmergenciesPage";
 import EmergencyDetailPage from "./pages/EmergencyDetailPage";
+import InterventionsPage from "./pages/InterventionsPage";
+import AssignmentsPage from "./pages/AssignmentsPage";
 import ProfilePage from "./pages/ProfilePage";
 import SettingsPage from "./pages/SettingsPage";
 import UsersPage from "./pages/UsersPage";
@@ -27,7 +29,15 @@ import {
   readAdminSettings,
 } from "./lib/localSettings";
 
-type NavIconName = "dashboard" | "emergency" | "ambulance" | "users" | "settings" | "profile";
+type NavIconName =
+  | "dashboard"
+  | "emergency"
+  | "activity"
+  | "clipboard"
+  | "ambulance"
+  | "users"
+  | "settings"
+  | "profile";
 
 const NAV_ITEMS: {
   to: string;
@@ -37,6 +47,8 @@ const NAV_ITEMS: {
 }[] = [
   { to: "/", label: "Tableau de bord", icon: "dashboard", end: true },
   { to: "/emergencies", label: "Urgences", icon: "emergency" },
+  { to: "/interventions", label: "Interventions", icon: "activity" },
+  { to: "/assignments", label: "Affectations", icon: "clipboard" },
   { to: "/ambulances", label: "Ambulances", icon: "ambulance" },
   { to: "/users", label: "Utilisateurs", icon: "users" },
   { to: "/settings", label: "Paramètres", icon: "settings" },
@@ -175,6 +187,8 @@ export default function App() {
         <Route index element={<DashboardPage />} />
         <Route path="emergencies" element={<EmergenciesPage />} />
         <Route path="emergencies/:id" element={<EmergencyDetailPage />} />
+        <Route path="interventions" element={<InterventionsPage />} />
+        <Route path="assignments" element={<AssignmentsPage />} />
         <Route path="ambulances" element={<AmbulancesPage />} />
         <Route path="users" element={<UsersPage />} />
         <Route path="settings" element={<SettingsPage />} />

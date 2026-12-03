@@ -4,6 +4,8 @@ import {
   UnauthenticatedError,
 } from "@rescusenow/security";
 import {
+  AmbulanceRegistrationAlreadyReviewedError,
+  AmbulanceRegistrationNotFoundError,
   AuthService,
   EmailAlreadyExistsError,
   InvalidCredentialsError,
@@ -61,6 +63,20 @@ function toGrpcError(
       metadata: new grpc.Metadata(),
     };
   }
+  if (error instanceof AmbulanceRegistrationNotFoundError) {
+    return {
+      code: grpc.status.NOT_FOUND,
+      details: error.message,
+      metadata: new grpc.Metadata(),
+    };
+  }
+  if (error instanceof AmbulanceRegistrationAlreadyReviewedError) {
+    return {
+      code: grpc.status.FAILED_PRECONDITION,
+      details: error.message,
+      metadata: new grpc.Metadata(),
+    };
+  }
   console.error("Erreur interne AuthService :", error);
   return {
     code: grpc.status.INTERNAL,
@@ -80,6 +96,33 @@ function toProtoUser(user: User) {
       seconds: Math.floor(milliseconds / 1000),
       nanos: (milliseconds % 1000) * 1_000_000,
     },
+  };
+}
+
+function toProtoAmbulanceRegistration(request: {
+  id: string;
+  fullName: string;
+  email: string;
+  status: string;
+  createdAt: Date;
+  reviewedAt: Date | null;
+}) {
+  const toTimestamp = (date: Date) => {
+    const milliseconds = date.getTime();
+    return {
+      seconds: Math.floor(milliseconds / 1000),
+      nanos: (milliseconds % 1000) * 1_000_000,
+    };
+  };
+  return {
+    id: request.id,
+    fullName: request.fullName,
+    email: request.email,
+    status: `AMBULANCE_REGISTRATION_STATUS_${request.status}`,
+    createdAt: toTimestamp(request.createdAt),
+    reviewedAt: request.reviewedAt
+      ? toTimestamp(request.reviewedAt)
+      : undefined,
   };
 }
 
@@ -164,6 +207,67 @@ export function createAuthHandlers(auth: AuthService) {
         void auth
           .createUser(call.request, role)
           .then((user) => callback(null, { user: toProtoUser(user) }))
+          .catch((error: unknown) => callback(toGrpcError(error)));
+      } catch (error) {
+        callback(toGrpcError(error));
+      }
+    },
+    RequestAmbulanceRegistration(
+      call: grpc.ServerUnaryCall<
+        { fullName?: string; email?: string; password?: string },
+        unknown
+      >,
+      callback: grpc.sendUnaryData<unknown>
+    ): void {
+      void auth
+        .requestAmbulanceRegistration(call.request)
+        .then((request) =>
+          callback(null, {
+            request: toProtoAmbulanceRegistration(request),
+          })
+        )
+        .catch((error: unknown) => callback(toGrpcError(error)));
+    },
+    ListAmbulanceRegistrationRequests(
+      call: grpc.ServerUnaryCall<object, unknown>,
+      callback: grpc.sendUnaryData<unknown>
+    ): void {
+      try {
+        const principal = getPrincipal(call.metadata);
+        requirePermission(principal, "users:create");
+        void auth
+          .listAmbulanceRegistrationRequests()
+          .then((requests) =>
+            callback(null, {
+              requests: requests.map(toProtoAmbulanceRegistration),
+            })
+          )
+          .catch((error: unknown) => callback(toGrpcError(error)));
+      } catch (error) {
+        callback(toGrpcError(error));
+      }
+    },
+    ReviewAmbulanceRegistrationRequest(
+      call: grpc.ServerUnaryCall<
+        { requestId?: string; approve?: boolean },
+        unknown
+      >,
+      callback: grpc.sendUnaryData<unknown>
+    ): void {
+      try {
+        const principal = getPrincipal(call.metadata);
+        requirePermission(principal, "users:create");
+        void auth
+          .reviewAmbulanceRegistrationRequest(
+            call.request.requestId,
+            principal.userId,
+            call.request.approve === true
+          )
+          .then((request) =>
+            callback(null, {
+              request: toProtoAmbulanceRegistration(request),
+            })
+          )
           .catch((error: unknown) => callback(toGrpcError(error)));
       } catch (error) {
         callback(toGrpcError(error));

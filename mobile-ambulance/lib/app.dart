@@ -41,6 +41,7 @@ class _RescueNowAppState extends State<RescueNowApp> {
   ActiveSession? _session;
   bool _isRestoring = true;
   bool _rememberMe = true;
+  bool _showRegistration = false;
   String? _startupError;
   String? _loginNotice;
 
@@ -245,7 +246,17 @@ class _RescueNowAppState extends State<RescueNowApp> {
     }
     final session = _session;
     if (session == null) {
-      return LoginScreen(onLogin: _login, notice: _loginNotice);
+      if (_showRegistration) {
+        return AmbulanceRegistrationScreen(
+          onSubmit: widget.gateway.requestAmbulanceRegistration,
+          onBack: () => setState(() => _showRegistration = false),
+        );
+      }
+      return LoginScreen(
+        onLogin: _login,
+        onOpenRegistration: () => setState(() => _showRegistration = true),
+        notice: _loginNotice,
+      );
     }
     if (session.ambulance == null) {
       return AmbulanceLinkScreen(
@@ -432,10 +443,16 @@ class StartupErrorScreen extends StatelessWidget {
 }
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({required this.onLogin, this.notice, super.key});
+  const LoginScreen({
+    required this.onLogin,
+    required this.onOpenRegistration,
+    this.notice,
+    super.key,
+  });
 
   final Future<void> Function(String email, String password, bool rememberMe)
   onLogin;
+  final VoidCallback onOpenRegistration;
   final String? notice;
 
   @override
@@ -608,6 +625,14 @@ class _LoginScreenState extends State<LoginScreen> {
                               _isSubmitting ? 'Connexion…' : 'Se connecter',
                             ),
                           ),
+                          const SizedBox(height: 8),
+                          TextButton(
+                            key: const ValueKey('open-registration'),
+                            onPressed: _isSubmitting
+                                ? null
+                                : widget.onOpenRegistration,
+                            child: const Text('Créer un compte Ambulance'),
+                          ),
                         ],
                       ),
                     ),
@@ -620,6 +645,222 @@ class _LoginScreenState extends State<LoginScreen> {
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class AmbulanceRegistrationScreen extends StatefulWidget {
+  const AmbulanceRegistrationScreen({
+    required this.onSubmit,
+    required this.onBack,
+    super.key,
+  });
+
+  final Future<auth_pb.AmbulanceRegistrationRequest> Function(
+    String fullName,
+    String email,
+    String password,
+  )
+  onSubmit;
+  final VoidCallback onBack;
+
+  @override
+  State<AmbulanceRegistrationScreen> createState() =>
+      _AmbulanceRegistrationScreenState();
+}
+
+class _AmbulanceRegistrationScreenState
+    extends State<AmbulanceRegistrationScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _confirmationController = TextEditingController();
+  bool _isSubmitting = false;
+  String? _error;
+  bool _submitted = false;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    _confirmationController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _isSubmitting = true;
+      _error = null;
+    });
+    try {
+      final request = await widget.onSubmit(
+        _nameController.text.trim(),
+        _emailController.text.trim(),
+        _passwordController.text,
+      );
+      if (request.status !=
+          auth_pb
+              .AmbulanceRegistrationStatus
+              .AMBULANCE_REGISTRATION_STATUS_PENDING) {
+        throw StateError(
+          'Le serveur n’a pas enregistré une demande en attente.',
+        );
+      }
+      if (mounted) setState(() => _submitted = true);
+    } on GrpcError catch (error) {
+      if (mounted) setState(() => _error = _grpcMessage(error));
+    } on StateError catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } catch (error) {
+      if (mounted) setState(() => _error = 'Échec de l’inscription : $error');
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(22),
+                child: _submitted
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const Icon(
+                            Icons.mark_email_read_outlined,
+                            color: kPrimary,
+                            size: 48,
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'Demande envoyée',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.headlineSmall,
+                          ),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'Votre demande d’inscription sera vérifiée par un administrateur. Vous pourrez vous connecter après son approbation.',
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 16),
+                          OutlinedButton(
+                            onPressed: widget.onBack,
+                            child: const Text('Retour à la connexion'),
+                          ),
+                        ],
+                      )
+                    : Form(
+                        key: _formKey,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              'Inscription Ambulance',
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.headlineSmall,
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Créez une demande. Un administrateur doit l’approuver avant la première connexion.',
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 22),
+                            TextFormField(
+                              key: const ValueKey('registration-name'),
+                              controller: _nameController,
+                              maxLength: 120,
+                              textCapitalization: TextCapitalization.words,
+                              autofillHints: const [AutofillHints.name],
+                              decoration: const InputDecoration(
+                                labelText: 'Nom complet',
+                                prefixIcon: Icon(Icons.person_outline),
+                              ),
+                              validator: (value) =>
+                                  (value?.trim().isNotEmpty ?? false)
+                                  ? null
+                                  : 'Saisissez votre nom complet.',
+                            ),
+                            TextFormField(
+                              key: const ValueKey('registration-email'),
+                              controller: _emailController,
+                              keyboardType: TextInputType.emailAddress,
+                              autofillHints: const [AutofillHints.email],
+                              decoration: const InputDecoration(
+                                labelText: 'Adresse e-mail',
+                                prefixIcon: Icon(Icons.email_outlined),
+                              ),
+                              validator: (value) {
+                                final email = value?.trim() ?? '';
+                                return email.contains('@') &&
+                                        email.contains('.')
+                                    ? null
+                                    : 'Saisissez une adresse e-mail valide.';
+                              },
+                            ),
+                            const SizedBox(height: 14),
+                            TextFormField(
+                              key: const ValueKey('registration-password'),
+                              controller: _passwordController,
+                              obscureText: true,
+                              autofillHints: const [AutofillHints.newPassword],
+                              decoration: const InputDecoration(
+                                labelText:
+                                    'Mot de passe (8 caractères minimum)',
+                                prefixIcon: Icon(Icons.lock_outline),
+                              ),
+                              validator: (value) =>
+                                  (value?.length ?? 0) >= 8 ? null : 'Le mot de passe doit contenir au moins 8 caractères.',
+                            ),
+                            const SizedBox(height: 14),
+                            TextFormField(
+                              key: const ValueKey('registration-confirmation'),
+                              controller: _confirmationController,
+                              obscureText: true,
+                              textInputAction: TextInputAction.done,
+                              onFieldSubmitted: (_) => _submit(),
+                              decoration: const InputDecoration(
+                                labelText: 'Confirmer le mot de passe',
+                                prefixIcon: Icon(Icons.lock_outline),
+                              ),
+                              validator: (value) =>
+                                  value == _passwordController.text
+                                  ? null
+                                  : 'Les mots de passe ne correspondent pas.',
+                            ),
+                            if (_error != null) ...[
+                              const SizedBox(height: 12),
+                              _MessageBox(message: _error!, color: kDanger),
+                            ],
+                            const SizedBox(height: 16),
+                            FilledButton(
+                              onPressed: _isSubmitting ? null : _submit,
+                              child: _isSubmitting
+                                  ? const CircularProgressIndicator()
+                                  : const Text('Envoyer la demande'),
+                            ),
+                            TextButton(
+                              onPressed: _isSubmitting ? null : widget.onBack,
+                              child: const Text('Retour à la connexion'),
+                            ),
+                          ],
+                        ),
+                      ),
+              ),
             ),
           ),
         ),

@@ -66,6 +66,46 @@ void main() {
     );
     expect(find.text('Prochaine affectation'), findsNothing);
   });
+
+  testWidgets('submits ambulance registration and shows approval notice', (
+    tester,
+  ) async {
+    final gateway = _FakeGateway();
+    await tester.pumpWidget(
+      RescueNowApp(
+        gateway: gateway,
+        sessionStore: _MemorySessionStore(),
+        enableLocationTracking: false,
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('open-registration')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('registration-name')),
+      'Alex Martin',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('registration-email')),
+      'alex@example.test',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('registration-password')),
+      'secure-password',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('registration-confirmation')),
+      'secure-password',
+    );
+    await tester.tap(find.text('Envoyer la demande'));
+    await tester.pumpAndSettle();
+
+    expect(gateway.registrationEmail, 'alex@example.test');
+    expect(find.text('Demande envoyée'), findsOneWidget);
+    expect(find.textContaining('approbation'), findsOneWidget);
+  });
 }
 
 class _MemorySessionStore implements SessionStore {
@@ -85,6 +125,7 @@ class _FakeGateway implements RescueNowGateway {
   _FakeGateway({this.role = common_pb.UserRole.USER_ROLE_AMBULANCE});
 
   final common_pb.UserRole role;
+  String? registrationEmail;
 
   auth_pb.User get _user => auth_pb.User()
     ..id = 'user-123'
@@ -114,6 +155,22 @@ class _FakeGateway implements RescueNowGateway {
   @override
   Future<LoginResult> login(String email, String password) async =>
       LoginResult(user: _user, accessToken: 'test-token');
+
+  @override
+  Future<auth_pb.AmbulanceRegistrationRequest> requestAmbulanceRegistration(
+    String fullName,
+    String email,
+    String password,
+  ) async {
+    registrationEmail = email;
+    return auth_pb.AmbulanceRegistrationRequest()
+      ..id = 'request-123'
+      ..fullName = fullName
+      ..email = email
+      ..status = auth_pb
+          .AmbulanceRegistrationStatus
+          .AMBULANCE_REGISTRATION_STATUS_PENDING;
+  }
 
   @override
   Future<void> logout(String accessToken, String userId) async {}

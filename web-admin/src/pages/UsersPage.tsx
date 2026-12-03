@@ -1,8 +1,23 @@
-import { useState, type FormEvent } from "react";
-import { createAmbulanceAccount } from "../api/users";
+import { useEffect, useState, type FormEvent } from "react";
+import {
+  createAmbulanceAccount,
+  listAmbulanceRegistrationRequests,
+  reviewAmbulanceRegistrationRequest,
+} from "../api/users";
 import Icon from "../components/Icon";
-import type { User } from "../gen/rescuenow/auth/v1/auth_pb";
+import type {
+  AmbulanceRegistrationRequest,
+  User,
+} from "../gen/rescuenow/auth/v1/auth_pb";
 import { errorMessage } from "../lib/errors";
+
+function formatRequestDate(value?: { seconds: bigint }) {
+  if (!value) return "Date inconnue";
+  return new Intl.DateTimeFormat("fr-FR", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(Number(value.seconds) * 1000));
+}
 
 type FormFields = {
   adminEmail: string;
@@ -23,10 +38,32 @@ const EMPTY_FORM: FormFields = {
 };
 
 export default function UsersPage() {
+  const [requests, setRequests] = useState<AmbulanceRegistrationRequest[]>([]);
+  const [requestsLoading, setRequestsLoading] = useState(true);
+  const [requestsError, setRequestsError] = useState("");
+  const [reviewMessage, setReviewMessage] = useState("");
+  const [reviewingId, setReviewingId] = useState("");
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState("");
   const [createdUser, setCreatedUser] = useState<User>();
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void listAmbulanceRegistrationRequests()
+      .then((pendingRequests) => {
+        if (active) setRequests(pendingRequests);
+      })
+      .catch((requestError: unknown) => {
+        if (active) setRequestsError(errorMessage(requestError));
+      })
+      .finally(() => {
+        if (active) setRequestsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function update<K extends keyof FormFields>(key: K, value: FormFields[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -73,15 +110,89 @@ export default function UsersPage() {
     }
   }
 
+  async function onReview(request: AmbulanceRegistrationRequest, approve: boolean) {
+    setReviewingId(request.id);
+    setRequestsError("");
+    setReviewMessage("");
+    try {
+      await reviewAmbulanceRegistrationRequest(request.id, approve);
+      setRequests((current) => current.filter((item) => item.id !== request.id));
+      setReviewMessage(
+        approve
+          ? `Le compte Ambulance de ${request.fullName} est approuvé.`
+          : `La demande de ${request.fullName} est refusée.`,
+      );
+    } catch (requestError) {
+      setRequestsError(errorMessage(requestError));
+    } finally {
+      setReviewingId("");
+    }
+  }
+
   return (
     <section className="page">
       <div className="page-heading">
         <div>
-          <h1>Créer un compte Ambulance</h1>
-          <p>Autorise un membre de l’équipe à se connecter à l’application mobile.</p>
+          <h1>Utilisateurs</h1>
+          <p>Examine les demandes d’inscription Ambulance et gère les accès.</p>
         </div>
       </div>
 
+      <section aria-labelledby="registration-requests-title" className="panel registration-requests">
+        <div className="panel-heading">
+          <div>
+            <h2 id="registration-requests-title">Demandes d’inscription Ambulance</h2>
+            <p>Les comptes ne peuvent se connecter qu’après approbation.</p>
+          </div>
+          <span className="request-count">{requests.length} en attente</span>
+        </div>
+
+        {requestsError && <div className="notice error" role="alert">{requestsError}</div>}
+        {reviewMessage && <div className="notice success" role="status">{reviewMessage}</div>}
+        {requestsLoading ? (
+          <p className="requests-empty" role="status">Chargement des demandes…</p>
+        ) : requests.length === 0 ? (
+          <p className="requests-empty">Aucune demande en attente.</p>
+        ) : (
+          <ul className="registration-request-list">
+            {requests.map((request) => (
+              <li className="registration-request" key={request.id}>
+                <div className="registration-request-details">
+                  <strong>{request.fullName}</strong>
+                  <span>{request.email}</span>
+                  <small>Reçue le {formatRequestDate(request.createdAt)}</small>
+                </div>
+                <div className="registration-request-actions">
+                  <button
+                    className="button button-primary"
+                    disabled={reviewingId !== ""}
+                    onClick={() => void onReview(request, true)}
+                    type="button"
+                  >
+                    <Icon name="check" />
+                    {reviewingId === request.id ? "Traitement…" : "Approuver"}
+                  </button>
+                  <button
+                    className="button button-secondary danger-text"
+                    disabled={reviewingId !== ""}
+                    onClick={() => void onReview(request, false)}
+                    type="button"
+                  >
+                    Refuser
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <div className="page-heading">
+        <div>
+          <h2>Créer un compte directement</h2>
+          <p>Pour les comptes ajoutés par un administrateur.</p>
+        </div>
+      </div>
       <div className="provisioning-note" role="note">
         <Icon name="lock" />
         <p>

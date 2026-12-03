@@ -4,6 +4,12 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { AuthService } from "../src/authService";
 import {
+  AmbulanceRegistrationAlreadyReviewedError,
+  AmbulanceRegistrationNotFoundError,
+  type AmbulanceRegistrationRequest,
+  type AmbulanceRegistrationRepository,
+} from "../src/domain/ambulanceRegistration";
+import {
   EmailAlreadyExistsError,
   InvalidCredentialsError,
   ValidationError,
@@ -18,6 +24,13 @@ const JWT_SECRET = "unit-test-secret-that-is-at-least-32-bytes";
 function createService(initialEmails: string[] = []) {
   const stored: NewUser[] = [];
   const registeredUsers = new Map<string, User>();
+  const requests = new Map<
+    string,
+    {
+      request: AmbulanceRegistrationRequest;
+      passwordHash: string;
+    }
+  >();
   const users: UserRepository = {
     async emailExists(email) {
       return (
@@ -53,10 +66,69 @@ function createService(initialEmails: string[] = []) {
       return [...registeredUsers.values()].find((user) => user.id === id) ?? null;
     },
   };
+  const ambulanceRegistrations: AmbulanceRegistrationRepository = {
+    async pendingEmailExists(email) {
+      return [...requests.values()].some(
+        ({ request }) =>
+          request.email === email && request.status === "PENDING"
+      );
+    },
+    async createPending(input) {
+      if (await ambulanceRegistrations.pendingEmailExists(input.email)) {
+        throw new EmailAlreadyExistsError("demande déjà en attente");
+      }
+      const request: AmbulanceRegistrationRequest = {
+        id: "6833f2a5-7300-45bd-a9e7-5e8e43cde1a2",
+        fullName: input.fullName,
+        email: input.email,
+        status: "PENDING",
+        createdAt: new Date("2026-01-01T00:00:00.000Z"),
+        reviewedAt: null,
+      };
+      requests.set(request.id, { request, passwordHash: input.passwordHash });
+      return request;
+    },
+    async listPending() {
+      return [...requests.values()]
+        .map(({ request }) => request)
+        .filter((request) => request.status === "PENDING");
+    },
+    async review(requestId, _reviewerId, approve) {
+      const entry = requests.get(requestId);
+      if (!entry) {
+        throw new AmbulanceRegistrationNotFoundError("demande introuvable");
+      }
+      if (entry.request.status !== "PENDING") {
+        throw new AmbulanceRegistrationAlreadyReviewedError(
+          "demande déjà traitée"
+        );
+      }
+      if (approve) {
+        await users.create({
+          name: entry.request.fullName,
+          email: entry.request.email,
+          passwordHash: entry.passwordHash,
+          role: "AMBULANCE",
+        });
+      }
+      const reviewed = {
+        ...entry.request,
+        status: approve ? "APPROVED" as const : "REJECTED" as const,
+        reviewedAt: new Date("2026-01-02T00:00:00.000Z"),
+      };
+      requests.set(requestId, { request: reviewed, passwordHash: "" });
+      return reviewed;
+    },
+  };
 
   return {
-    auth: new AuthService(users, new JwtService(JWT_SECRET)),
+    auth: new AuthService(
+      users,
+      new JwtService(JWT_SECRET),
+      ambulanceRegistrations
+    ),
     stored,
+    requests,
     setUserActive(email: string, isActive: boolean) {
       const user = registeredUsers.get(email);
       assert.ok(user, `expected a registered user for ${email}`);
@@ -139,6 +211,76 @@ test("Register rejects each invalid field independently", async () => {
     await assert.rejects(auth.register(input), ValidationError, name);
   }
   assert.equal(stored.length, 0);
+});
+
+test("ambulance accounts stay unusable until an Admin approves the request", async () => {
+  const { auth, stored, requests } = createService();
+  const password = "Ambulance account password";
+  const request = await auth.requestAmbulanceRegistration({
+    fullName: "Alex Rescue",
+    email: "alex.ambulance@example.com",
+    password,
+  });
+
+  assert.equal(request.status, "PENDING");
+  assert.equal(stored.length, 0);
+  const pending = requests.get(request.id);
+  assert.ok(pending);
+  assert.notEqual(pending.passwordHash, password);
+  assert.equal(
+    await bcrypt.compare(password, pending.passwordHash),
+    true
+  );
+  assert.deepEqual(await auth.listAmbulanceRegistrationRequests(), [request]);
+  await assert.rejects(
+    auth.login({ email: request.email, password }),
+    InvalidCredentialsError
+  );
+
+  const approved = await auth.reviewAmbulanceRegistrationRequest(
+    request.id,
+    "c6fc6c4a-0cac-4719-8e84-4b6f53a2ec5d",
+    true
+  );
+  assert.equal(approved.status, "APPROVED");
+  assert.equal((await auth.listAmbulanceRegistrationRequests()).length, 0);
+
+  const login = await auth.login({ email: request.email, password });
+  assert.equal(login.user.role, "AMBULANCE");
+  const claims = jwt.verify(login.accessToken, JWT_SECRET);
+  assert.ok(claims !== null && typeof claims === "object");
+  assert.equal(claims.role, "AMBULANCE");
+});
+
+test("rejected ambulance requests never create a usable account", async () => {
+  const { auth, stored, requests } = createService();
+  const request = await auth.requestAmbulanceRegistration({
+    fullName: "Alex Rescue",
+    email: "rejected.ambulance@example.com",
+    password: "Ambulance account password",
+  });
+
+  const rejected = await auth.reviewAmbulanceRegistrationRequest(
+    request.id,
+    "c6fc6c4a-0cac-4719-8e84-4b6f53a2ec5d",
+    false
+  );
+  assert.equal(rejected.status, "REJECTED");
+  assert.equal(stored.length, 0);
+  assert.equal(requests.get(request.id)?.passwordHash, "");
+  assert.deepEqual(await auth.listAmbulanceRegistrationRequests(), []);
+  await assert.rejects(
+    auth.login({ email: request.email, password: "Ambulance account password" }),
+    InvalidCredentialsError
+  );
+  await assert.rejects(
+    auth.reviewAmbulanceRegistrationRequest(
+      request.id,
+      "c6fc6c4a-0cac-4719-8e84-4b6f53a2ec5d",
+      false
+    ),
+    AmbulanceRegistrationAlreadyReviewedError
+  );
 });
 
 test("Login returns the user and a valid token for correct credentials", async () => {

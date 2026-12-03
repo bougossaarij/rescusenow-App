@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import * as path from "node:path";
 import { AuthService } from "./authService";
 import { config } from "./config";
+import { ambulanceRegistrationRepository } from "./db/ambulanceRegistrationRepository";
 import { pool } from "./db/pool";
 import { userRepository } from "./db/userRepository";
 import { startServer } from "./grpc/server";
@@ -18,7 +19,11 @@ async function main(): Promise<void> {
     config.jwtSecret,
     config.jwtRsaKeys?.publicKeys
   );
-  const auth = new AuthService(userRepository, jwtService);
+  const auth = new AuthService(
+    userRepository,
+    jwtService,
+    ambulanceRegistrationRepository
+  );
   const server = await startServer(
     config.port,
     auth,

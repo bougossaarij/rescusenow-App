@@ -1,5 +1,27 @@
 import { authClient } from "./client";
+import type { AmbulanceRegistrationRequest } from "../gen/rescuenow/auth/v1/auth_pb";
 import { UserRole } from "../gen/rescuenow/common/v1/common_pb";
+
+export async function listAmbulanceRegistrationRequests(): Promise<
+  AmbulanceRegistrationRequest[]
+> {
+  const response = await authClient.listAmbulanceRegistrationRequests({});
+  return response.requests;
+}
+
+export async function reviewAmbulanceRegistrationRequest(
+  requestId: string,
+  approve: boolean,
+): Promise<AmbulanceRegistrationRequest> {
+  const response = await authClient.reviewAmbulanceRegistrationRequest({
+    requestId,
+    approve,
+  });
+  if (!response.request) {
+    throw new Error("Le service Auth n’a pas renvoyé la demande traitée.");
+  }
+  return response.request;
+}
 
 export type CreateAmbulanceAccountInput = {
   adminEmail: string;

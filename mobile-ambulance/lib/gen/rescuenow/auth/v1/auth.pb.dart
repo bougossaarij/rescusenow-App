@@ -17,8 +17,11 @@ import 'package:protobuf/well_known_types/google/protobuf/timestamp.pb.dart'
     as $1;
 
 import '../../common/v1/common.pbenum.dart' as $2;
+import 'auth.pbenum.dart';
 
 export 'package:protobuf/protobuf.dart' show GeneratedMessageGenericExtensions;
+
+export 'auth.pbenum.dart';
 
 class User extends $pb.GeneratedMessage {
   factory User({
@@ -437,6 +440,566 @@ class CreateUserResponse extends $pb.GeneratedMessage {
   void clearUser() => $_clearField(1);
   @$pb.TagNumber(1)
   User ensureUser() => $_ensure(0);
+}
+
+class AmbulanceRegistrationRequest extends $pb.GeneratedMessage {
+  factory AmbulanceRegistrationRequest({
+    $core.String? id,
+    $core.String? fullName,
+    $core.String? email,
+    AmbulanceRegistrationStatus? status,
+    $1.Timestamp? createdAt,
+    $1.Timestamp? reviewedAt,
+  }) {
+    final result = AmbulanceRegistrationRequest._();
+    if (id != null) result.id = id;
+    if (fullName != null) result.fullName = fullName;
+    if (email != null) result.email = email;
+    if (status != null) result.status = status;
+    if (createdAt != null) result.createdAt = createdAt;
+    if (reviewedAt != null) result.reviewedAt = reviewedAt;
+    return result;
+  }
+
+  AmbulanceRegistrationRequest._();
+
+  factory AmbulanceRegistrationRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      AmbulanceRegistrationRequest()..mergeFromBuffer(data, registry);
+  factory AmbulanceRegistrationRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      AmbulanceRegistrationRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'AmbulanceRegistrationRequest',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'rescuenow.auth.v1'),
+      createEmptyInstance: AmbulanceRegistrationRequest.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'id')
+    ..aOS(2, _omitFieldNames ? '' : 'fullName')
+    ..aOS(3, _omitFieldNames ? '' : 'email')
+    ..aE<AmbulanceRegistrationStatus>(4, _omitFieldNames ? '' : 'status',
+        enumValues: AmbulanceRegistrationStatus.values)
+    ..aOM<$1.Timestamp>(5, _omitFieldNames ? '' : 'createdAt',
+        subBuilder: $1.Timestamp.$_createMessage)
+    ..aOM<$1.Timestamp>(6, _omitFieldNames ? '' : 'reviewedAt',
+        subBuilder: $1.Timestamp.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  AmbulanceRegistrationRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  AmbulanceRegistrationRequest copyWith(
+          void Function(AmbulanceRegistrationRequest) updates) =>
+      super.copyWith(
+              (message) => updates(message as AmbulanceRegistrationRequest))
+          as AmbulanceRegistrationRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use AmbulanceRegistrationRequest() / AmbulanceRegistrationRequest.new instead')
+  static AmbulanceRegistrationRequest create() =>
+      AmbulanceRegistrationRequest._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      AmbulanceRegistrationRequest._();
+  @$core.override
+  AmbulanceRegistrationRequest createEmptyInstance() =>
+      AmbulanceRegistrationRequest._();
+  @$core.pragma('dart2js:noInline')
+  static AmbulanceRegistrationRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<AmbulanceRegistrationRequest>(
+          AmbulanceRegistrationRequest.$_createMessage);
+  static AmbulanceRegistrationRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get id => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set id($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get fullName => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set fullName($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasFullName() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearFullName() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get email => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set email($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasEmail() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearEmail() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  AmbulanceRegistrationStatus get status => $_getN(3);
+  @$pb.TagNumber(4)
+  set status(AmbulanceRegistrationStatus value) => $_setField(4, value);
+  @$pb.TagNumber(4)
+  $core.bool hasStatus() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearStatus() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $1.Timestamp get createdAt => $_getN(4);
+  @$pb.TagNumber(5)
+  set createdAt($1.Timestamp value) => $_setField(5, value);
+  @$pb.TagNumber(5)
+  $core.bool hasCreatedAt() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearCreatedAt() => $_clearField(5);
+  @$pb.TagNumber(5)
+  $1.Timestamp ensureCreatedAt() => $_ensure(4);
+
+  @$pb.TagNumber(6)
+  $1.Timestamp get reviewedAt => $_getN(5);
+  @$pb.TagNumber(6)
+  set reviewedAt($1.Timestamp value) => $_setField(6, value);
+  @$pb.TagNumber(6)
+  $core.bool hasReviewedAt() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearReviewedAt() => $_clearField(6);
+  @$pb.TagNumber(6)
+  $1.Timestamp ensureReviewedAt() => $_ensure(5);
+}
+
+class RequestAmbulanceRegistrationRequest extends $pb.GeneratedMessage {
+  factory RequestAmbulanceRegistrationRequest({
+    $core.String? fullName,
+    $core.String? email,
+    $core.String? password,
+  }) {
+    final result = RequestAmbulanceRegistrationRequest._();
+    if (fullName != null) result.fullName = fullName;
+    if (email != null) result.email = email;
+    if (password != null) result.password = password;
+    return result;
+  }
+
+  RequestAmbulanceRegistrationRequest._();
+
+  factory RequestAmbulanceRegistrationRequest.fromBuffer(
+          $core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      RequestAmbulanceRegistrationRequest()..mergeFromBuffer(data, registry);
+  factory RequestAmbulanceRegistrationRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      RequestAmbulanceRegistrationRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'RequestAmbulanceRegistrationRequest',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'rescuenow.auth.v1'),
+      createEmptyInstance: RequestAmbulanceRegistrationRequest.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'fullName')
+    ..aOS(2, _omitFieldNames ? '' : 'email')
+    ..aOS(3, _omitFieldNames ? '' : 'password')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RequestAmbulanceRegistrationRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RequestAmbulanceRegistrationRequest copyWith(
+          void Function(RequestAmbulanceRegistrationRequest) updates) =>
+      super.copyWith((message) =>
+              updates(message as RequestAmbulanceRegistrationRequest))
+          as RequestAmbulanceRegistrationRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use RequestAmbulanceRegistrationRequest() / RequestAmbulanceRegistrationRequest.new instead')
+  static RequestAmbulanceRegistrationRequest create() =>
+      RequestAmbulanceRegistrationRequest._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      RequestAmbulanceRegistrationRequest._();
+  @$core.override
+  RequestAmbulanceRegistrationRequest createEmptyInstance() =>
+      RequestAmbulanceRegistrationRequest._();
+  @$core.pragma('dart2js:noInline')
+  static RequestAmbulanceRegistrationRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<
+              RequestAmbulanceRegistrationRequest>(
+          RequestAmbulanceRegistrationRequest.$_createMessage);
+  static RequestAmbulanceRegistrationRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get fullName => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set fullName($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasFullName() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearFullName() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get email => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set email($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasEmail() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearEmail() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get password => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set password($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasPassword() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearPassword() => $_clearField(3);
+}
+
+class RequestAmbulanceRegistrationResponse extends $pb.GeneratedMessage {
+  factory RequestAmbulanceRegistrationResponse({
+    AmbulanceRegistrationRequest? request,
+  }) {
+    final result = RequestAmbulanceRegistrationResponse._();
+    if (request != null) result.request = request;
+    return result;
+  }
+
+  RequestAmbulanceRegistrationResponse._();
+
+  factory RequestAmbulanceRegistrationResponse.fromBuffer(
+          $core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      RequestAmbulanceRegistrationResponse()..mergeFromBuffer(data, registry);
+  factory RequestAmbulanceRegistrationResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      RequestAmbulanceRegistrationResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'RequestAmbulanceRegistrationResponse',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'rescuenow.auth.v1'),
+      createEmptyInstance: RequestAmbulanceRegistrationResponse.$_createMessage)
+    ..aOM<AmbulanceRegistrationRequest>(1, _omitFieldNames ? '' : 'request',
+        subBuilder: AmbulanceRegistrationRequest.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RequestAmbulanceRegistrationResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RequestAmbulanceRegistrationResponse copyWith(
+          void Function(RequestAmbulanceRegistrationResponse) updates) =>
+      super.copyWith((message) =>
+              updates(message as RequestAmbulanceRegistrationResponse))
+          as RequestAmbulanceRegistrationResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use RequestAmbulanceRegistrationResponse() / RequestAmbulanceRegistrationResponse.new instead')
+  static RequestAmbulanceRegistrationResponse create() =>
+      RequestAmbulanceRegistrationResponse._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      RequestAmbulanceRegistrationResponse._();
+  @$core.override
+  RequestAmbulanceRegistrationResponse createEmptyInstance() =>
+      RequestAmbulanceRegistrationResponse._();
+  @$core.pragma('dart2js:noInline')
+  static RequestAmbulanceRegistrationResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<
+              RequestAmbulanceRegistrationResponse>(
+          RequestAmbulanceRegistrationResponse.$_createMessage);
+  static RequestAmbulanceRegistrationResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  AmbulanceRegistrationRequest get request => $_getN(0);
+  @$pb.TagNumber(1)
+  set request(AmbulanceRegistrationRequest value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasRequest() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearRequest() => $_clearField(1);
+  @$pb.TagNumber(1)
+  AmbulanceRegistrationRequest ensureRequest() => $_ensure(0);
+}
+
+class ListAmbulanceRegistrationRequestsRequest extends $pb.GeneratedMessage {
+  factory ListAmbulanceRegistrationRequestsRequest() =>
+      ListAmbulanceRegistrationRequestsRequest._();
+
+  ListAmbulanceRegistrationRequestsRequest._();
+
+  factory ListAmbulanceRegistrationRequestsRequest.fromBuffer(
+          $core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ListAmbulanceRegistrationRequestsRequest()
+        ..mergeFromBuffer(data, registry);
+  factory ListAmbulanceRegistrationRequestsRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ListAmbulanceRegistrationRequestsRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ListAmbulanceRegistrationRequestsRequest',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'rescuenow.auth.v1'),
+      createEmptyInstance:
+          ListAmbulanceRegistrationRequestsRequest.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListAmbulanceRegistrationRequestsRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListAmbulanceRegistrationRequestsRequest copyWith(
+          void Function(ListAmbulanceRegistrationRequestsRequest) updates) =>
+      super.copyWith((message) =>
+              updates(message as ListAmbulanceRegistrationRequestsRequest))
+          as ListAmbulanceRegistrationRequestsRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use ListAmbulanceRegistrationRequestsRequest() / ListAmbulanceRegistrationRequestsRequest.new instead')
+  static ListAmbulanceRegistrationRequestsRequest create() =>
+      ListAmbulanceRegistrationRequestsRequest._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      ListAmbulanceRegistrationRequestsRequest._();
+  @$core.override
+  ListAmbulanceRegistrationRequestsRequest createEmptyInstance() =>
+      ListAmbulanceRegistrationRequestsRequest._();
+  @$core.pragma('dart2js:noInline')
+  static ListAmbulanceRegistrationRequestsRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<
+              ListAmbulanceRegistrationRequestsRequest>(
+          ListAmbulanceRegistrationRequestsRequest.$_createMessage);
+  static ListAmbulanceRegistrationRequestsRequest? _defaultInstance;
+}
+
+class ListAmbulanceRegistrationRequestsResponse extends $pb.GeneratedMessage {
+  factory ListAmbulanceRegistrationRequestsResponse({
+    $core.Iterable<AmbulanceRegistrationRequest>? requests,
+  }) {
+    final result = ListAmbulanceRegistrationRequestsResponse._();
+    if (requests != null) result.requests.addAll(requests);
+    return result;
+  }
+
+  ListAmbulanceRegistrationRequestsResponse._();
+
+  factory ListAmbulanceRegistrationRequestsResponse.fromBuffer(
+          $core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ListAmbulanceRegistrationRequestsResponse()
+        ..mergeFromBuffer(data, registry);
+  factory ListAmbulanceRegistrationRequestsResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ListAmbulanceRegistrationRequestsResponse()
+        ..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ListAmbulanceRegistrationRequestsResponse',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'rescuenow.auth.v1'),
+      createEmptyInstance:
+          ListAmbulanceRegistrationRequestsResponse.$_createMessage)
+    ..pPM<AmbulanceRegistrationRequest>(1, _omitFieldNames ? '' : 'requests',
+        subBuilder: AmbulanceRegistrationRequest.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListAmbulanceRegistrationRequestsResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListAmbulanceRegistrationRequestsResponse copyWith(
+          void Function(ListAmbulanceRegistrationRequestsResponse) updates) =>
+      super.copyWith((message) =>
+              updates(message as ListAmbulanceRegistrationRequestsResponse))
+          as ListAmbulanceRegistrationRequestsResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use ListAmbulanceRegistrationRequestsResponse() / ListAmbulanceRegistrationRequestsResponse.new instead')
+  static ListAmbulanceRegistrationRequestsResponse create() =>
+      ListAmbulanceRegistrationRequestsResponse._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      ListAmbulanceRegistrationRequestsResponse._();
+  @$core.override
+  ListAmbulanceRegistrationRequestsResponse createEmptyInstance() =>
+      ListAmbulanceRegistrationRequestsResponse._();
+  @$core.pragma('dart2js:noInline')
+  static ListAmbulanceRegistrationRequestsResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<
+              ListAmbulanceRegistrationRequestsResponse>(
+          ListAmbulanceRegistrationRequestsResponse.$_createMessage);
+  static ListAmbulanceRegistrationRequestsResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $pb.PbList<AmbulanceRegistrationRequest> get requests => $_getList(0);
+}
+
+class ReviewAmbulanceRegistrationRequestRequest extends $pb.GeneratedMessage {
+  factory ReviewAmbulanceRegistrationRequestRequest({
+    $core.String? requestId,
+    $core.bool? approve,
+  }) {
+    final result = ReviewAmbulanceRegistrationRequestRequest._();
+    if (requestId != null) result.requestId = requestId;
+    if (approve != null) result.approve = approve;
+    return result;
+  }
+
+  ReviewAmbulanceRegistrationRequestRequest._();
+
+  factory ReviewAmbulanceRegistrationRequestRequest.fromBuffer(
+          $core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReviewAmbulanceRegistrationRequestRequest()
+        ..mergeFromBuffer(data, registry);
+  factory ReviewAmbulanceRegistrationRequestRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReviewAmbulanceRegistrationRequestRequest()
+        ..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ReviewAmbulanceRegistrationRequestRequest',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'rescuenow.auth.v1'),
+      createEmptyInstance:
+          ReviewAmbulanceRegistrationRequestRequest.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'requestId')
+    ..aOB(2, _omitFieldNames ? '' : 'approve')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReviewAmbulanceRegistrationRequestRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReviewAmbulanceRegistrationRequestRequest copyWith(
+          void Function(ReviewAmbulanceRegistrationRequestRequest) updates) =>
+      super.copyWith((message) =>
+              updates(message as ReviewAmbulanceRegistrationRequestRequest))
+          as ReviewAmbulanceRegistrationRequestRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use ReviewAmbulanceRegistrationRequestRequest() / ReviewAmbulanceRegistrationRequestRequest.new instead')
+  static ReviewAmbulanceRegistrationRequestRequest create() =>
+      ReviewAmbulanceRegistrationRequestRequest._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      ReviewAmbulanceRegistrationRequestRequest._();
+  @$core.override
+  ReviewAmbulanceRegistrationRequestRequest createEmptyInstance() =>
+      ReviewAmbulanceRegistrationRequestRequest._();
+  @$core.pragma('dart2js:noInline')
+  static ReviewAmbulanceRegistrationRequestRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<
+              ReviewAmbulanceRegistrationRequestRequest>(
+          ReviewAmbulanceRegistrationRequestRequest.$_createMessage);
+  static ReviewAmbulanceRegistrationRequestRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get requestId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set requestId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasRequestId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearRequestId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.bool get approve => $_getBF(1);
+  @$pb.TagNumber(2)
+  set approve($core.bool value) => $_setBool(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasApprove() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearApprove() => $_clearField(2);
+}
+
+class ReviewAmbulanceRegistrationRequestResponse extends $pb.GeneratedMessage {
+  factory ReviewAmbulanceRegistrationRequestResponse({
+    AmbulanceRegistrationRequest? request,
+  }) {
+    final result = ReviewAmbulanceRegistrationRequestResponse._();
+    if (request != null) result.request = request;
+    return result;
+  }
+
+  ReviewAmbulanceRegistrationRequestResponse._();
+
+  factory ReviewAmbulanceRegistrationRequestResponse.fromBuffer(
+          $core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReviewAmbulanceRegistrationRequestResponse()
+        ..mergeFromBuffer(data, registry);
+  factory ReviewAmbulanceRegistrationRequestResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReviewAmbulanceRegistrationRequestResponse()
+        ..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ReviewAmbulanceRegistrationRequestResponse',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'rescuenow.auth.v1'),
+      createEmptyInstance:
+          ReviewAmbulanceRegistrationRequestResponse.$_createMessage)
+    ..aOM<AmbulanceRegistrationRequest>(1, _omitFieldNames ? '' : 'request',
+        subBuilder: AmbulanceRegistrationRequest.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReviewAmbulanceRegistrationRequestResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReviewAmbulanceRegistrationRequestResponse copyWith(
+          void Function(ReviewAmbulanceRegistrationRequestResponse) updates) =>
+      super.copyWith((message) =>
+              updates(message as ReviewAmbulanceRegistrationRequestResponse))
+          as ReviewAmbulanceRegistrationRequestResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use ReviewAmbulanceRegistrationRequestResponse() / ReviewAmbulanceRegistrationRequestResponse.new instead')
+  static ReviewAmbulanceRegistrationRequestResponse create() =>
+      ReviewAmbulanceRegistrationRequestResponse._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      ReviewAmbulanceRegistrationRequestResponse._();
+  @$core.override
+  ReviewAmbulanceRegistrationRequestResponse createEmptyInstance() =>
+      ReviewAmbulanceRegistrationRequestResponse._();
+  @$core.pragma('dart2js:noInline')
+  static ReviewAmbulanceRegistrationRequestResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<
+              ReviewAmbulanceRegistrationRequestResponse>(
+          ReviewAmbulanceRegistrationRequestResponse.$_createMessage);
+  static ReviewAmbulanceRegistrationRequestResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  AmbulanceRegistrationRequest get request => $_getN(0);
+  @$pb.TagNumber(1)
+  set request(AmbulanceRegistrationRequest value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasRequest() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearRequest() => $_clearField(1);
+  @$pb.TagNumber(1)
+  AmbulanceRegistrationRequest ensureRequest() => $_ensure(0);
 }
 
 class LoginRequest extends $pb.GeneratedMessage {

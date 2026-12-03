@@ -15,6 +15,24 @@ import 'dart:convert' as $convert;
 import 'dart:core' as $core;
 import 'dart:typed_data' as $typed_data;
 
+@$core.Deprecated('Use ambulanceRegistrationStatusDescriptor instead')
+const AmbulanceRegistrationStatus$json = {
+  '1': 'AmbulanceRegistrationStatus',
+  '2': [
+    {'1': 'AMBULANCE_REGISTRATION_STATUS_UNSPECIFIED', '2': 0},
+    {'1': 'AMBULANCE_REGISTRATION_STATUS_PENDING', '2': 1},
+    {'1': 'AMBULANCE_REGISTRATION_STATUS_APPROVED', '2': 2},
+    {'1': 'AMBULANCE_REGISTRATION_STATUS_REJECTED', '2': 3},
+  ],
+};
+
+/// Descriptor for `AmbulanceRegistrationStatus`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List ambulanceRegistrationStatusDescriptor = $convert.base64Decode(
+    'ChtBbWJ1bGFuY2VSZWdpc3RyYXRpb25TdGF0dXMSLQopQU1CVUxBTkNFX1JFR0lTVFJBVElPTl'
+    '9TVEFUVVNfVU5TUEVDSUZJRUQQABIpCiVBTUJVTEFOQ0VfUkVHSVNUUkFUSU9OX1NUQVRVU19Q'
+    'RU5ESU5HEAESKgomQU1CVUxBTkNFX1JFR0lTVFJBVElPTl9TVEFUVVNfQVBQUk9WRUQQAhIqCi'
+    'ZBTUJVTEFOQ0VfUkVHSVNUUkFUSU9OX1NUQVRVU19SRUpFQ1RFRBAD');
+
 @$core.Deprecated('Use userDescriptor instead')
 const User$json = {
   '1': 'User',
@@ -127,6 +145,162 @@ const CreateUserResponse$json = {
 final $typed_data.Uint8List createUserResponseDescriptor = $convert.base64Decode(
     'ChJDcmVhdGVVc2VyUmVzcG9uc2USKwoEdXNlchgBIAEoCzIXLnJlc2N1ZW5vdy5hdXRoLnYxLl'
     'VzZXJSBHVzZXI=');
+
+@$core.Deprecated('Use ambulanceRegistrationRequestDescriptor instead')
+const AmbulanceRegistrationRequest$json = {
+  '1': 'AmbulanceRegistrationRequest',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
+    {'1': 'full_name', '3': 2, '4': 1, '5': 9, '10': 'fullName'},
+    {'1': 'email', '3': 3, '4': 1, '5': 9, '10': 'email'},
+    {
+      '1': 'status',
+      '3': 4,
+      '4': 1,
+      '5': 14,
+      '6': '.rescuenow.auth.v1.AmbulanceRegistrationStatus',
+      '10': 'status'
+    },
+    {
+      '1': 'created_at',
+      '3': 5,
+      '4': 1,
+      '5': 11,
+      '6': '.google.protobuf.Timestamp',
+      '10': 'createdAt'
+    },
+    {
+      '1': 'reviewed_at',
+      '3': 6,
+      '4': 1,
+      '5': 11,
+      '6': '.google.protobuf.Timestamp',
+      '10': 'reviewedAt'
+    },
+  ],
+};
+
+/// Descriptor for `AmbulanceRegistrationRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List ambulanceRegistrationRequestDescriptor = $convert.base64Decode(
+    'ChxBbWJ1bGFuY2VSZWdpc3RyYXRpb25SZXF1ZXN0Eg4KAmlkGAEgASgJUgJpZBIbCglmdWxsX2'
+    '5hbWUYAiABKAlSCGZ1bGxOYW1lEhQKBWVtYWlsGAMgASgJUgVlbWFpbBJGCgZzdGF0dXMYBCAB'
+    'KA4yLi5yZXNjdWVub3cuYXV0aC52MS5BbWJ1bGFuY2VSZWdpc3RyYXRpb25TdGF0dXNSBnN0YX'
+    'R1cxI5CgpjcmVhdGVkX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIJY3Jl'
+    'YXRlZEF0EjsKC3Jldmlld2VkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcF'
+    'IKcmV2aWV3ZWRBdA==');
+
+@$core.Deprecated('Use requestAmbulanceRegistrationRequestDescriptor instead')
+const RequestAmbulanceRegistrationRequest$json = {
+  '1': 'RequestAmbulanceRegistrationRequest',
+  '2': [
+    {'1': 'full_name', '3': 1, '4': 1, '5': 9, '10': 'fullName'},
+    {'1': 'email', '3': 2, '4': 1, '5': 9, '10': 'email'},
+    {'1': 'password', '3': 3, '4': 1, '5': 9, '10': 'password'},
+  ],
+};
+
+/// Descriptor for `RequestAmbulanceRegistrationRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List requestAmbulanceRegistrationRequestDescriptor =
+    $convert.base64Decode(
+        'CiNSZXF1ZXN0QW1idWxhbmNlUmVnaXN0cmF0aW9uUmVxdWVzdBIbCglmdWxsX25hbWUYASABKA'
+        'lSCGZ1bGxOYW1lEhQKBWVtYWlsGAIgASgJUgVlbWFpbBIaCghwYXNzd29yZBgDIAEoCVIIcGFz'
+        'c3dvcmQ=');
+
+@$core.Deprecated('Use requestAmbulanceRegistrationResponseDescriptor instead')
+const RequestAmbulanceRegistrationResponse$json = {
+  '1': 'RequestAmbulanceRegistrationResponse',
+  '2': [
+    {
+      '1': 'request',
+      '3': 1,
+      '4': 1,
+      '5': 11,
+      '6': '.rescuenow.auth.v1.AmbulanceRegistrationRequest',
+      '10': 'request'
+    },
+  ],
+};
+
+/// Descriptor for `RequestAmbulanceRegistrationResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List requestAmbulanceRegistrationResponseDescriptor =
+    $convert.base64Decode(
+        'CiRSZXF1ZXN0QW1idWxhbmNlUmVnaXN0cmF0aW9uUmVzcG9uc2USSQoHcmVxdWVzdBgBIAEoCz'
+        'IvLnJlc2N1ZW5vdy5hdXRoLnYxLkFtYnVsYW5jZVJlZ2lzdHJhdGlvblJlcXVlc3RSB3JlcXVl'
+        'c3Q=');
+
+@$core.Deprecated(
+    'Use listAmbulanceRegistrationRequestsRequestDescriptor instead')
+const ListAmbulanceRegistrationRequestsRequest$json = {
+  '1': 'ListAmbulanceRegistrationRequestsRequest',
+};
+
+/// Descriptor for `ListAmbulanceRegistrationRequestsRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List listAmbulanceRegistrationRequestsRequestDescriptor =
+    $convert.base64Decode(
+        'CihMaXN0QW1idWxhbmNlUmVnaXN0cmF0aW9uUmVxdWVzdHNSZXF1ZXN0');
+
+@$core.Deprecated(
+    'Use listAmbulanceRegistrationRequestsResponseDescriptor instead')
+const ListAmbulanceRegistrationRequestsResponse$json = {
+  '1': 'ListAmbulanceRegistrationRequestsResponse',
+  '2': [
+    {
+      '1': 'requests',
+      '3': 1,
+      '4': 3,
+      '5': 11,
+      '6': '.rescuenow.auth.v1.AmbulanceRegistrationRequest',
+      '10': 'requests'
+    },
+  ],
+};
+
+/// Descriptor for `ListAmbulanceRegistrationRequestsResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List
+    listAmbulanceRegistrationRequestsResponseDescriptor = $convert.base64Decode(
+        'CilMaXN0QW1idWxhbmNlUmVnaXN0cmF0aW9uUmVxdWVzdHNSZXNwb25zZRJLCghyZXF1ZXN0cx'
+        'gBIAMoCzIvLnJlc2N1ZW5vdy5hdXRoLnYxLkFtYnVsYW5jZVJlZ2lzdHJhdGlvblJlcXVlc3RS'
+        'CHJlcXVlc3Rz');
+
+@$core.Deprecated(
+    'Use reviewAmbulanceRegistrationRequestRequestDescriptor instead')
+const ReviewAmbulanceRegistrationRequestRequest$json = {
+  '1': 'ReviewAmbulanceRegistrationRequestRequest',
+  '2': [
+    {'1': 'request_id', '3': 1, '4': 1, '5': 9, '10': 'requestId'},
+    {'1': 'approve', '3': 2, '4': 1, '5': 8, '10': 'approve'},
+  ],
+};
+
+/// Descriptor for `ReviewAmbulanceRegistrationRequestRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List
+    reviewAmbulanceRegistrationRequestRequestDescriptor = $convert.base64Decode(
+        'CilSZXZpZXdBbWJ1bGFuY2VSZWdpc3RyYXRpb25SZXF1ZXN0UmVxdWVzdBIdCgpyZXF1ZXN0X2'
+        'lkGAEgASgJUglyZXF1ZXN0SWQSGAoHYXBwcm92ZRgCIAEoCFIHYXBwcm92ZQ==');
+
+@$core.Deprecated(
+    'Use reviewAmbulanceRegistrationRequestResponseDescriptor instead')
+const ReviewAmbulanceRegistrationRequestResponse$json = {
+  '1': 'ReviewAmbulanceRegistrationRequestResponse',
+  '2': [
+    {
+      '1': 'request',
+      '3': 1,
+      '4': 1,
+      '5': 11,
+      '6': '.rescuenow.auth.v1.AmbulanceRegistrationRequest',
+      '10': 'request'
+    },
+  ],
+};
+
+/// Descriptor for `ReviewAmbulanceRegistrationRequestResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List
+    reviewAmbulanceRegistrationRequestResponseDescriptor =
+    $convert.base64Decode(
+        'CipSZXZpZXdBbWJ1bGFuY2VSZWdpc3RyYXRpb25SZXF1ZXN0UmVzcG9uc2USSQoHcmVxdWVzdB'
+        'gBIAEoCzIvLnJlc2N1ZW5vdy5hdXRoLnYxLkFtYnVsYW5jZVJlZ2lzdHJhdGlvblJlcXVlc3RS'
+        'B3JlcXVlc3Q=');
 
 @$core.Deprecated('Use loginRequestDescriptor instead')
 const LoginRequest$json = {

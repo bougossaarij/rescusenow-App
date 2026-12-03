@@ -6,6 +6,7 @@ import * as grpc from "@grpc/grpc-js";
 import * as protoLoader from "@grpc/proto-loader";
 import jwt from "jsonwebtoken";
 import { AuthService } from "../src/authService";
+import type { AmbulanceRegistrationRepository } from "../src/domain/ambulanceRegistration";
 import type { NewUser, User } from "../src/domain/user";
 import type { UserRepository } from "../src/domain/userRepository";
 import { createAuthHandlers } from "../src/grpc/authHandlers";
@@ -67,9 +68,37 @@ function createRepository(): UserRepository {
   };
 }
 
+function createAmbulanceRegistrationRepository(): AmbulanceRegistrationRepository {
+  return {
+    async pendingEmailExists() {
+      return false;
+    },
+    async createPending(input) {
+      return {
+        id: "6833f2a5-7300-45bd-a9e7-5e8e43cde1a2",
+        fullName: input.fullName,
+        email: input.email,
+        status: "PENDING",
+        createdAt: new Date(),
+        reviewedAt: null,
+      };
+    },
+    async listPending() {
+      return [];
+    },
+    async review() {
+      throw new Error("not used in this test");
+    },
+  };
+}
+
 test("gRPC enforces JWT claims, profile ownership and role permissions", async () => {
   const jwtService = new JwtService(JWT_SECRET);
-  const auth = new AuthService(createRepository(), jwtService);
+  const auth = new AuthService(
+    createRepository(),
+    jwtService,
+    createAmbulanceRegistrationRepository()
+  );
   const protoRoot = path.resolve(__dirname, "../../../proto");
   const definition = protoLoader.loadSync(
     path.join(protoRoot, "rescuenow", "auth", "v1", "auth.proto"),
@@ -173,6 +202,36 @@ test("gRPC enforces JWT claims, profile ownership and role permissions", async (
       { userId: citizenId },
       undefined,
       grpc.status.UNAUTHENTICATED
+    );
+    await expectCode(
+      "listAmbulanceRegistrationRequests",
+      {},
+      undefined,
+      grpc.status.UNAUTHENTICATED
+    );
+    await expectCode(
+      "listAmbulanceRegistrationRequests",
+      {},
+      citizenToken,
+      grpc.status.PERMISSION_DENIED
+    );
+    await expectCode(
+      "reviewAmbulanceRegistrationRequest",
+      {
+        requestId: "6833f2a5-7300-45bd-a9e7-5e8e43cde1a2",
+        approve: true,
+      },
+      undefined,
+      grpc.status.UNAUTHENTICATED
+    );
+    await expectCode(
+      "reviewAmbulanceRegistrationRequest",
+      {
+        requestId: "6833f2a5-7300-45bd-a9e7-5e8e43cde1a2",
+        approve: true,
+      },
+      citizenToken,
+      grpc.status.PERMISSION_DENIED
     );
     const invalidToken = "invalid-token-must-not-be-disclosed";
     await assert.rejects(
@@ -305,6 +364,16 @@ test("gRPC enforces JWT claims, profile ownership and role permissions", async (
     );
     assert.equal(created.user.role, "USER_ROLE_DISPATCH");
     assert.notEqual(created.user.id, ADMIN_ID);
+    assert.deepEqual(
+      (
+        await call(
+          "listAmbulanceRegistrationRequests",
+          {},
+          adminToken
+        )
+      ).requests,
+      []
+    );
 
     const sensitivePassword = "wrong-password-must-not-be-disclosed";
     await assert.rejects(

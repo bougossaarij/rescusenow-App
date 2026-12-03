@@ -1,6 +1,8 @@
 export type IconName =
   | "dashboard"
   | "emergency"
+  | "activity"
+  | "clipboard"
   | "ambulance"
   | "users"
   | "settings"
@@ -49,6 +51,17 @@ export default function Icon({ name, className = "ui-icon" }: Props) {
         <>
           <path d="M4 18h16l-1.4-2.3V11a6.6 6.6 0 0 0-13.2 0v4.7L4 18Z" />
           <path d="M12 2v2M4.9 5.1l1.4 1.4m11.4-1.4-1.4 1.4M3 21h18M9 21a3 3 0 0 0 6 0" />
+        </>
+      )}
+      {name === "activity" && (
+        <>
+          <path d="M3 12h4l3-8 4 16 3-8h4" />
+        </>
+      )}
+      {name === "clipboard" && (
+        <>
+          <rect x="5" y="4" width="14" height="17" rx="2" />
+          <path d="M9 4V3h6v1M9 10h6m-6 4h6m-6 4h3" />
         </>
       )}
       {name === "ambulance" && (

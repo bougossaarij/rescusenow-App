@@ -1,10 +1,17 @@
 import { create } from "@bufbuild/protobuf";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { authClient } from "./client";
-import { createAmbulanceAccount } from "./users";
 import {
+  createAmbulanceAccount,
+  listAmbulanceRegistrationRequests,
+  reviewAmbulanceRegistrationRequest,
+} from "./users";
+import {
+  AmbulanceRegistrationRequestSchema,
   CreateUserResponseSchema,
+  ListAmbulanceRegistrationRequestsResponseSchema,
   LoginResponseSchema,
+  ReviewAmbulanceRegistrationRequestResponseSchema,
   UserSchema,
 } from "../gen/rescuenow/auth/v1/auth_pb";
 import { UserRole } from "../gen/rescuenow/common/v1/common_pb";
@@ -13,8 +20,54 @@ vi.mock("./client", () => ({
   authClient: {
     login: vi.fn(),
     createUser: vi.fn(),
+    listAmbulanceRegistrationRequests: vi.fn(),
+    reviewAmbulanceRegistrationRequest: vi.fn(),
   },
 }));
+
+describe("ambulance registration requests", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("lists the pending requests returned by Auth", async () => {
+    const request = create(AmbulanceRegistrationRequestSchema, {
+      id: "request-1",
+      fullName: "Ambulance Operator",
+      email: "operator@example.com",
+    });
+    vi.mocked(authClient.listAmbulanceRegistrationRequests).mockResolvedValue(
+      create(ListAmbulanceRegistrationRequestsResponseSchema, {
+        requests: [request],
+      }),
+    );
+
+    await expect(listAmbulanceRegistrationRequests()).resolves.toEqual([
+      request,
+    ]);
+    expect(authClient.listAmbulanceRegistrationRequests).toHaveBeenCalledWith(
+      {},
+    );
+  });
+
+  it("sends the selected approval decision to Auth", async () => {
+    const request = create(AmbulanceRegistrationRequestSchema, {
+      id: "request-1",
+      status: 2,
+    });
+    vi.mocked(authClient.reviewAmbulanceRegistrationRequest).mockResolvedValue(
+      create(ReviewAmbulanceRegistrationRequestResponseSchema, { request }),
+    );
+
+    await expect(
+      reviewAmbulanceRegistrationRequest("request-1", true),
+    ).resolves.toEqual(request);
+    expect(authClient.reviewAmbulanceRegistrationRequest).toHaveBeenCalledWith({
+      requestId: "request-1",
+      approve: true,
+    });
+  });
+});
 
 describe("createAmbulanceAccount", () => {
   beforeEach(() => {

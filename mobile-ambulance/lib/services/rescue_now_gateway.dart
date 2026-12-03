@@ -23,6 +23,11 @@ class LoginResult {
 
 abstract interface class RescueNowGateway {
   Future<LoginResult> login(String email, String password);
+  Future<auth_pb.AmbulanceRegistrationRequest> requestAmbulanceRegistration(
+    String fullName,
+    String email,
+    String password,
+  );
   Future<auth_pb.User> getProfile(String accessToken, String userId);
   Future<ambulance_pb.Ambulance> getAmbulance(
     String accessToken,
@@ -131,6 +136,24 @@ class GrpcRescueNowGateway implements RescueNowGateway {
       user: response.user,
       accessToken: response.accessToken,
     );
+  }
+
+  @override
+  Future<auth_pb.AmbulanceRegistrationRequest> requestAmbulanceRegistration(
+    String fullName,
+    String email,
+    String password,
+  ) async {
+    final response = await _auth.requestAmbulanceRegistration(
+      auth_pb.RequestAmbulanceRegistrationRequest()
+        ..fullName = fullName
+        ..email = email
+        ..password = password,
+    );
+    if (!response.hasRequest()) {
+      throw StateError('Le service Auth n’a pas confirmé la demande.');
+    }
+    return response.request;
   }
 
   @override

@@ -27,6 +27,15 @@ const AUTH_METHOD_POLICIES = {
     access: "authenticated",
     permission: "users:create",
   },
+  [`${AUTH_SERVICE_PATH}/RequestAmbulanceRegistration`]: { access: "public" },
+  [`${AUTH_SERVICE_PATH}/ListAmbulanceRegistrationRequests`]: {
+    access: "authenticated",
+    permission: "users:create",
+  },
+  [`${AUTH_SERVICE_PATH}/ReviewAmbulanceRegistrationRequest`]: {
+    access: "authenticated",
+    permission: "users:create",
+  },
 } satisfies MethodPolicies;
 
 export function createAuthInterceptor(

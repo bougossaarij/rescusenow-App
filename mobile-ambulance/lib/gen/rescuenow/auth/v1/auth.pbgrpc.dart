@@ -74,6 +74,33 @@ class AuthServiceClient extends $grpc.Client {
     return $createUnaryCall(_$createUser, request, options: options);
   }
 
+  $grpc.ResponseFuture<$0.RequestAmbulanceRegistrationResponse>
+      requestAmbulanceRegistration(
+    $0.RequestAmbulanceRegistrationRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$requestAmbulanceRegistration, request,
+        options: options);
+  }
+
+  $grpc.ResponseFuture<$0.ListAmbulanceRegistrationRequestsResponse>
+      listAmbulanceRegistrationRequests(
+    $0.ListAmbulanceRegistrationRequestsRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$listAmbulanceRegistrationRequests, request,
+        options: options);
+  }
+
+  $grpc.ResponseFuture<$0.ReviewAmbulanceRegistrationRequestResponse>
+      reviewAmbulanceRegistrationRequest(
+    $0.ReviewAmbulanceRegistrationRequestRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$reviewAmbulanceRegistrationRequest, request,
+        options: options);
+  }
+
   // method descriptors
 
   static final _$register =
@@ -105,6 +132,26 @@ class AuthServiceClient extends $grpc.Client {
           '/rescuenow.auth.v1.AuthService/CreateUser',
           ($0.CreateUserRequest value) => value.writeToBuffer(),
           $0.CreateUserResponse.fromBuffer);
+  static final _$requestAmbulanceRegistration = $grpc.ClientMethod<
+          $0.RequestAmbulanceRegistrationRequest,
+          $0.RequestAmbulanceRegistrationResponse>(
+      '/rescuenow.auth.v1.AuthService/RequestAmbulanceRegistration',
+      ($0.RequestAmbulanceRegistrationRequest value) => value.writeToBuffer(),
+      $0.RequestAmbulanceRegistrationResponse.fromBuffer);
+  static final _$listAmbulanceRegistrationRequests = $grpc.ClientMethod<
+          $0.ListAmbulanceRegistrationRequestsRequest,
+          $0.ListAmbulanceRegistrationRequestsResponse>(
+      '/rescuenow.auth.v1.AuthService/ListAmbulanceRegistrationRequests',
+      ($0.ListAmbulanceRegistrationRequestsRequest value) =>
+          value.writeToBuffer(),
+      $0.ListAmbulanceRegistrationRequestsResponse.fromBuffer);
+  static final _$reviewAmbulanceRegistrationRequest = $grpc.ClientMethod<
+          $0.ReviewAmbulanceRegistrationRequestRequest,
+          $0.ReviewAmbulanceRegistrationRequestResponse>(
+      '/rescuenow.auth.v1.AuthService/ReviewAmbulanceRegistrationRequest',
+      ($0.ReviewAmbulanceRegistrationRequestRequest value) =>
+          value.writeToBuffer(),
+      $0.ReviewAmbulanceRegistrationRequestResponse.fromBuffer);
 }
 
 @$pb.GrpcServiceName('rescuenow.auth.v1.AuthService')
@@ -156,6 +203,36 @@ abstract class AuthServiceBase extends $grpc.Service {
         false,
         ($core.List<$core.int> value) => $0.CreateUserRequest.fromBuffer(value),
         ($0.CreateUserResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.RequestAmbulanceRegistrationRequest,
+            $0.RequestAmbulanceRegistrationResponse>(
+        'RequestAmbulanceRegistration',
+        requestAmbulanceRegistration_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) =>
+            $0.RequestAmbulanceRegistrationRequest.fromBuffer(value),
+        ($0.RequestAmbulanceRegistrationResponse value) =>
+            value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.ListAmbulanceRegistrationRequestsRequest,
+            $0.ListAmbulanceRegistrationRequestsResponse>(
+        'ListAmbulanceRegistrationRequests',
+        listAmbulanceRegistrationRequests_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) =>
+            $0.ListAmbulanceRegistrationRequestsRequest.fromBuffer(value),
+        ($0.ListAmbulanceRegistrationRequestsResponse value) =>
+            value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.ReviewAmbulanceRegistrationRequestRequest,
+            $0.ReviewAmbulanceRegistrationRequestResponse>(
+        'ReviewAmbulanceRegistrationRequest',
+        reviewAmbulanceRegistrationRequest_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) =>
+            $0.ReviewAmbulanceRegistrationRequestRequest.fromBuffer(value),
+        ($0.ReviewAmbulanceRegistrationRequestResponse value) =>
+            value.writeToBuffer()));
   }
 
   $async.Future<$0.RegisterResponse> register_Pre($grpc.ServiceCall $call,
@@ -206,4 +283,40 @@ abstract class AuthServiceBase extends $grpc.Service {
 
   $async.Future<$0.CreateUserResponse> createUser(
       $grpc.ServiceCall call, $0.CreateUserRequest request);
+
+  $async.Future<$0.RequestAmbulanceRegistrationResponse>
+      requestAmbulanceRegistration_Pre(
+          $grpc.ServiceCall $call,
+          $async.Future<$0.RequestAmbulanceRegistrationRequest>
+              $request) async {
+    return requestAmbulanceRegistration($call, await $request);
+  }
+
+  $async.Future<$0.RequestAmbulanceRegistrationResponse>
+      requestAmbulanceRegistration($grpc.ServiceCall call,
+          $0.RequestAmbulanceRegistrationRequest request);
+
+  $async.Future<$0.ListAmbulanceRegistrationRequestsResponse>
+      listAmbulanceRegistrationRequests_Pre(
+          $grpc.ServiceCall $call,
+          $async.Future<$0.ListAmbulanceRegistrationRequestsRequest>
+              $request) async {
+    return listAmbulanceRegistrationRequests($call, await $request);
+  }
+
+  $async.Future<$0.ListAmbulanceRegistrationRequestsResponse>
+      listAmbulanceRegistrationRequests($grpc.ServiceCall call,
+          $0.ListAmbulanceRegistrationRequestsRequest request);
+
+  $async.Future<$0.ReviewAmbulanceRegistrationRequestResponse>
+      reviewAmbulanceRegistrationRequest_Pre(
+          $grpc.ServiceCall $call,
+          $async.Future<$0.ReviewAmbulanceRegistrationRequestRequest>
+              $request) async {
+    return reviewAmbulanceRegistrationRequest($call, await $request);
+  }
+
+  $async.Future<$0.ReviewAmbulanceRegistrationRequestResponse>
+      reviewAmbulanceRegistrationRequest($grpc.ServiceCall call,
+          $0.ReviewAmbulanceRegistrationRequestRequest request);
 }
