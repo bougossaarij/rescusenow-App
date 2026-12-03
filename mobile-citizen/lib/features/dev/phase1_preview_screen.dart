@@ -31,7 +31,6 @@ class _Phase1PreviewScreenState extends State<Phase1PreviewScreen> {
     ('Report Emergency', AppRoutes.reportEmergency),
     ('Emergency Confirmation', AppRoutes.emergencyConfirmation),
     ('Emergency Tracking', AppRoutes.emergencyTracking),
-    ('Live Tracking', AppRoutes.liveTracking),
     ('My Requests', AppRoutes.history),
     ('Profile', AppRoutes.profile),
     ('Settings', AppRoutes.settings),

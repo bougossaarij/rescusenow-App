@@ -13,7 +13,7 @@ class RescueNowApp extends StatelessWidget {
       title: 'RescueNow',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      initialRoute: AppRoutes.phase1Preview,
+      initialRoute: AppRoutes.splash,
       onGenerateRoute: AppRouter.onGenerateRoute,
     );
   }

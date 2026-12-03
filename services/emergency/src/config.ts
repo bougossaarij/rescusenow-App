@@ -22,6 +22,7 @@ if (Buffer.byteLength(jwtHs256Secret, "utf8") < 32) {
 const jwtPublicKeysPath = process.env.JWT_PUBLIC_KEYS_PATH;
 
 export const config = {
+  grpcHost: process.env.EMERGENCY_GRPC_HOST?.trim() || "127.0.0.1",
   port: Number(process.env.PORT ?? 50051),
   db: {
     host: required("DB_HOST"),

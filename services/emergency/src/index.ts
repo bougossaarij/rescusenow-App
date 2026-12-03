@@ -14,8 +14,14 @@ async function main() {
   console.log("Schema Emergency pret");
   const jwtVerifier = createEmergencyJwtVerifier(config.jwt);
   const stopEmergencyEventListener = await startEmergencyEventListener();
-  const server = await startServer(config.port, jwtVerifier);
-  console.log(`Emergency Service (gRPC) en ecoute sur le port ${config.port}`);
+  const server = await startServer(
+    config.port,
+    jwtVerifier,
+    config.grpcHost
+  );
+  console.log(
+    `Emergency Service (gRPC) en ecoute sur ${config.grpcHost}:${config.port}`
+  );
 
   let shuttingDown = false;
   const shutdown = () => {

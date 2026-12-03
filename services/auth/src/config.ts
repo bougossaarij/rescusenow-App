@@ -37,6 +37,7 @@ const jwtRsaKeys = jwtRsaKeyPaths
   : undefined;
 
 export const config = {
+  grpcHost: process.env.AUTH_GRPC_HOST?.trim() || "127.0.0.1",
   port: positiveInteger("PORT", process.env.PORT ?? "50054"),
   db: {
     host: required("DB_HOST"),
