@@ -1,6 +1,18 @@
 import 'package:flutter/material.dart';
 
+import '../../features/auth/screens/login_screen.dart';
+import '../../features/auth/screens/register_screen.dart';
+import '../../features/auth/screens/splash_screen.dart';
 import '../../features/dev/phase1_preview_screen.dart';
+import '../../features/emergency/models/emergency_request.dart';
+import '../../features/emergency/models/emergency_submission.dart';
+import '../../features/emergency/screens/emergency_confirmation_screen.dart';
+import '../../features/emergency/screens/emergency_report_screen.dart';
+import '../../features/home/screens/home_screen.dart';
+import '../../features/profile/screens/profile_screen.dart';
+import '../../features/profile/screens/settings_screen.dart';
+import '../../features/tracking/screens/emergency_tracking_screen.dart';
+import '../../features/tracking/screens/history_screen.dart';
 import '../../shared/widgets/placeholder_screen.dart';
 import '../constants/app_routes.dart';
 
@@ -9,109 +21,58 @@ class AppRouter {
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
+      // Dev-only route, kept reachable at '/' for component checks.
       case AppRoutes.phase1Preview:
         return _build(settings, const Phase1PreviewScreen());
 
-      // Each placeholder below is replaced by the real screen in its phase.
+      // Phase 2
       case AppRoutes.splash:
-        return _build(
-          settings,
-          const PlaceholderScreen(
-            title: 'Splash',
-            phase: 'Phase 2',
-            icon: Icons.flash_on_rounded,
-          ),
-        );
+        return _build(settings, const SplashScreen());
       case AppRoutes.login:
-        return _build(
-          settings,
-          const PlaceholderScreen(
-            title: 'Login',
-            phase: 'Phase 2',
-            icon: Icons.login_rounded,
-          ),
-        );
+        return _build(settings, const LoginScreen());
       case AppRoutes.register:
-        return _build(
-          settings,
-          const PlaceholderScreen(
-            title: 'Registration',
-            phase: 'Phase 2',
-            icon: Icons.person_add_alt_1_rounded,
-          ),
-        );
+        return _build(settings, const RegisterScreen());
+
+      // Phase 3
       case AppRoutes.home:
-        return _build(
-          settings,
-          const PlaceholderScreen(
-            title: 'Home',
-            phase: 'Phase 3',
-            icon: Icons.home_rounded,
-          ),
-        );
+        return _build(settings, const HomeScreen());
+
+      // Phase 4
       case AppRoutes.reportEmergency:
-        return _build(
-          settings,
-          const PlaceholderScreen(
-            title: 'Report Emergency',
-            phase: 'Phase 4',
-            icon: Icons.report_rounded,
-          ),
-        );
+        return _build(settings, const EmergencyReportScreen());
       case AppRoutes.emergencyConfirmation:
+        final args = settings.arguments;
+        if (args is EmergencySubmission) {
+          return _build(
+            settings,
+            EmergencyConfirmationScreen(submission: args),
+          );
+        }
         return _build(
           settings,
           const PlaceholderScreen(
             title: 'Emergency Confirmation',
-            phase: 'Phase 4',
+            phase: 'Missing report data. Submit a report first.',
             icon: Icons.check_circle_rounded,
           ),
         );
-      case AppRoutes.liveTracking:
-        return _build(
-          settings,
-          const PlaceholderScreen(
-            title: 'Live Tracking',
-            phase: 'Phase 5',
-            icon: Icons.map_rounded,
-          ),
-        );
+
+      // Phase 6
       case AppRoutes.emergencyTracking:
+        final args = settings.arguments;
         return _build(
           settings,
-          const PlaceholderScreen(
-            title: 'Track Request',
-            phase: 'Phase 6',
-            icon: Icons.timeline_rounded,
+          EmergencyTrackingScreen(
+            request: args is EmergencyRequest ? args : null,
           ),
         );
       case AppRoutes.history:
-        return _build(
-          settings,
-          const PlaceholderScreen(
-            title: 'My Requests',
-            phase: 'Phase 6',
-            icon: Icons.history_rounded,
-          ),
-        );
+        return _build(settings, const HistoryScreen());
       case AppRoutes.profile:
-        return _build(
-          settings,
-          const PlaceholderScreen(
-            title: 'My Profile',
-            phase: 'Phase 6',
-            icon: Icons.person_rounded,
-          ),
-        );
+        return _build(settings, const ProfileScreen());
       case AppRoutes.settings:
-        return _build(
-          settings,
-          const PlaceholderScreen(
-            title: 'Settings',
-            phase: 'Phase 6',
-            icon: Icons.settings_rounded,
-          ),
-        );
+        return _build(settings, const SettingsScreen());
+
       default:
         return _build(
           settings,

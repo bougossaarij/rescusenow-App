@@ -19,7 +19,8 @@ const PROTO_PATH = path.join(
 export function startServer(
   port: number,
   auth: AuthService,
-  jwtService: JwtService
+  jwtService: JwtService,
+  host = "127.0.0.1"
 ): Promise<grpc.Server> {
   const definition = protoLoader.loadSync(PROTO_PATH, {
     includeDirs: [PROTO_ROOT],
@@ -38,7 +39,7 @@ export function startServer(
 
   return new Promise((resolve, reject) => {
     server.bindAsync(
-      `127.0.0.1:${port}`,
+      `${host}:${port}`,
       grpc.ServerCredentials.createInsecure(),
       (error) => (error ? reject(error) : resolve(server))
     );

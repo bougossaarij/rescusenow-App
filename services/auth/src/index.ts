@@ -19,8 +19,15 @@ async function main(): Promise<void> {
     config.jwtRsaKeys?.publicKeys
   );
   const auth = new AuthService(userRepository, jwtService);
-  const server = await startServer(config.port, auth, jwtService);
-  console.log(`AuthService (gRPC) en ecoute sur le port ${config.port}`);
+  const server = await startServer(
+    config.port,
+    auth,
+    jwtService,
+    config.grpcHost
+  );
+  console.log(
+    `AuthService (gRPC) en ecoute sur ${config.grpcHost}:${config.port}`
+  );
 
   let shuttingDown = false;
   const shutdown = () => {

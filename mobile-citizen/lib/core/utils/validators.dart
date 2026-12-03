@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 class Validators {
   Validators._();
 
@@ -21,6 +23,15 @@ class Validators {
   static String? password(String? value) {
     if (value == null || value.isEmpty) return 'Password is required';
     if (value.length < 6) return 'Password must be at least 6 characters';
+    return null;
+  }
+
+  static String? registrationPassword(String? value) {
+    if (value == null || value.isEmpty) return 'Password is required';
+    final byteLength = utf8.encode(value).length;
+    if (byteLength < 8 || byteLength > 72) {
+      return 'Password must be between 8 and 72 UTF-8 bytes';
+    }
     return null;
   }
 
